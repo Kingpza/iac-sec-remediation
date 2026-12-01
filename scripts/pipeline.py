@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 import subprocess
+import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
@@ -508,7 +509,8 @@ def generate_remediation(
     if llm_provider == "none":
         return {"status": "LLM_DISABLED", "suggestion": ""}
 
-    api_key = os.getenv("GEMINI_API_KEY") if llm_provider in ("auto", "gemini") else None
+    raw_key = os.getenv("GEMINI_API_KEY") if llm_provider in ("auto", "gemini") else None
+    api_key = raw_key.strip().strip("\"'") if raw_key else None
     if not api_key:
         return {"status": "NO_API_KEY", "suggestion": ""}
 
@@ -530,13 +532,16 @@ def generate_remediation(
     try:
         if llm_budget is not None:
             llm_budget[0] -= 1
+        model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"gemini-2.5-flash:generateContent?key={api_key}"
+            f"{model_name}:generateContent"
         )
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
         req = urllib.request.Request(
-            url, data=payload, headers={"Content-Type": "application/json"}
+            url,
+            data=payload,
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         )
         with urllib.request.urlopen(req, timeout=25) as resp:
             res_json = json.loads(resp.read().decode("utf-8"))
@@ -545,6 +550,15 @@ def generate_remediation(
             if cache is not None:
                 cache[cache_key] = result
             return result
+    except urllib.error.HTTPError as exc:
+        detail = ""
+        try:
+            err_body = exc.read().decode("utf-8", errors="replace")
+            err_json = json.loads(err_body)
+            detail = err_json.get("error", {}).get("message") or err_body
+        except Exception:
+            detail = str(exc)
+        return {"status": f"LLM_API_ERROR (HTTP {exc.code}: {detail})".strip(), "suggestion": ""}
     except Exception as exc:
         return {"status": f"LLM_API_ERROR ({exc})", "suggestion": ""}
 
@@ -686,7 +700,7 @@ def collect_tool_metadata(checkov_path: Optional[str], llm_provider: str = "auto
         except Exception:
             pass
 
-    gitleaks_ver = "not-installed"
+    gitleaks_ver = "Chưa cài đặt"
     gl_bin = find_gitleaks_executable()
     if gl_bin:
         try:
@@ -695,13 +709,14 @@ def collect_tool_metadata(checkov_path: Optional[str], llm_provider: str = "auto
             if out:
                 gitleaks_ver = out[0].strip()
         except Exception:
-            gitleaks_ver = "installed"
+            gitleaks_ver = "Đã cài đặt"
 
+    model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
     has_key = bool(os.getenv("GEMINI_API_KEY")) and llm_provider in ("auto", "gemini")
     return {
         "checkov_version": checkov_ver,
         "gitleaks_version": gitleaks_ver,
-        "llm_model": "gemini-2.5-flash" if has_key else "none (static-scan-only)",
+        "llm_model": model_name if has_key else "Không dùng (chỉ quét tĩnh)",
     }
 
 
@@ -905,11 +920,15 @@ def _short_suggestion(text: str, max_len: int = 160) -> str:
 
 
 def _format_remediation_source(status: str) -> str:
+    if status.startswith("LLM_API_ERROR"):
+        return "Lỗi gọi Gemini API"
     mapping = {
         "NO_API_KEY": "Chưa có API Key",
+        "SKIPPED_NO_API_KEY": "Chưa có API Key",
         "LLM_API_SUCCESS": "Gemini AI",
         "LLM_DISABLED": "Đã tắt AI",
         "LLM_BUDGET_REACHED": "Vượt giới hạn gọi AI",
+        "LLM_PARSE_ERROR": "Lỗi định dạng phản hồi AI",
     }
     return mapping.get(status, status)
 
@@ -952,7 +971,7 @@ def export_markdown_summary(
         f"- **Tên sản phẩm / dự án được quét:** **`{project_name}`**",
         f"- **Kết quả quét:** **`{status_label}`**",
         f"- **Mã dự án (`repo_id`):** `{metrics['repo_id']}`",
-        f"- **Chế độ chạy:** `{'Kiểm chứng trước/sau (verify)' if is_verify else 'Quét đánh giá (scan)'}`",
+        f"- **Chế độ chạy:** `{'Kiểm chứng trước/sau' if is_verify else 'Quét đánh giá'}`",
         f"- **Thời gian:** `{metrics['timestamp']}`",
     ]
     if tool_meta:
@@ -967,26 +986,26 @@ def export_markdown_summary(
             scope_text += f" | `{out_of_scope}` tệp khác"
         lines.append(f"- **Phạm vi tệp quét:** {scope_text}")
 
-    lines.append(f"- **Tổng phát hiện ban đầu (Before):** `{total_before}`")
+    lines.append(f"- **Tổng phát hiện ban đầu:** `{total_before}`")
     if is_verify:
         lines.extend(
             [
-                f"- **Tổng phát hiện sau sửa (After):** `{metrics['total_after']}`",
+                f"- **Tổng phát hiện sau sửa:** `{metrics['total_after']}`",
                 f"- **Số lỗi đã áp dụng sửa & quét lại hợp lệ:** `{metrics['total_applied_and_rescanned']}` (không áp dụng được: `{metrics.get('not_applied_count', 0)}`)",
-                f"- **Số lỗi vượt quét lại (Passed Re-scan):** `{metrics['passed_rescan_count']}`",
-                f"- **Số lỗi còn tồn tại (Remaining):** `{metrics['remaining_count']}`",
+                f"- **Số lỗi vượt quét lại:** `{metrics['passed_rescan_count']}`",
+                f"- **Số lỗi còn tồn tại:** `{metrics['remaining_count']}`",
                 f"- **Cảnh báo mới phát sinh sau sửa:** `{metrics.get('new_after_count', 0)}`",
-                f"- **Tỷ lệ vượt quét lại (Re-scan Pass Rate):** **`{metrics['rescan_pass_rate_percent']}%`**",
+                f"- **Tỷ lệ vượt quét lại:** **`{metrics['rescan_pass_rate_percent']}%`**",
             ]
         )
     else:
         lines.append(
-            "- **Tỷ lệ vượt quét lại:** `N/A (chế độ scan đơn lẻ — chưa có lần quét lại sau sửa)`"
+            "- **Tỷ lệ vượt quét lại:** `Chưa có (chế độ quét đơn lẻ — chưa quét lại sau sửa)`"
         )
 
     lines.extend(["", "## 1. Bảng thống kê lỗi cấu hình theo loại", ""])
     if is_verify:
-        lines.append("| Nhóm lỗi | Số lượng (Before) | Tỷ lệ (%) | Vượt quét lại | Còn tồn tại | Tỷ lệ vượt (%) |")
+        lines.append("| Nhóm lỗi | Số lượng ban đầu | Tỷ lệ (%) | Vượt quét lại | Còn tồn tại | Tỷ lệ vượt (%) |")
         lines.append("|---|---:|---:|---:|---:|---:|")
     else:
         lines.append("| Nhóm lỗi | Số lượng | Tỷ lệ (%) |")

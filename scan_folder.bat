@@ -52,7 +52,7 @@ if not "%GITLEAKS_CMD%"=="" (
 )
 
 echo [3/3] Chuan hoa, an danh bi mat, thong ke theo loai va sinh goi y...
-"%PY_CMD%" "%~dp0scripts\pipeline.py" --mode scan --repo-id "%REPO_ID%" --source-dir "%TARGET_DIR%" --checkov-before "%~dp0reports\raw\checkov_before.json" --gitleaks-before "%~dp0reports\raw\gitleaks_before.json" --out-json "%~dp0reports\repos\%REPO_ID%.json" --out-md "%~dp0reports\SUMMARY_REPORT.md"
+"%PY_CMD%" "%~dp0scripts\pipeline.py" --mode scan --repo-id "%REPO_ID%" --source-dir "%TARGET_DIR%" --strip-before-prefix "%TARGET_DIR%" --checkov-before "%~dp0reports\raw\checkov_before.json" --gitleaks-before "%~dp0reports\raw\gitleaks_before.json" --out-json "%~dp0reports\repos\%REPO_ID%.json" --out-md "%~dp0reports\SUMMARY_REPORT.md"
 copy /y "%~dp0reports\repos\%REPO_ID%.json" "%~dp0reports\normalized_remediation_report.json" >nul
 
 echo ============================================================================

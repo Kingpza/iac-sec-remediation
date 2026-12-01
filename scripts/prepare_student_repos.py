@@ -150,15 +150,24 @@ def process_student_batch(
             ckv_json,
             gl_json if has_gl else None,
             repo_id=repo_id,
-            strip_prefixes=[repo_id],
+            strip_prefixes=[os.path.abspath(staged), repo_id],
         )
+        seen_ext = {(f["repo_id"], f["file_path"], f["rule_id"], f["line_start"]) for f in findings}
+        ext_findings, ext_scanned_files = pipeline.scan_extended_files(staged, repo_id=repo_id, seen_keys=seen_ext)
+        findings.extend(ext_findings)
+
         cache: Dict = {}
         for item in findings:
             item["remediation"] = pipeline.generate_remediation(item, llm_provider=llm_provider, cache=cache)
 
         metrics, _ = pipeline.verify_rescan(findings, None, repo_id=repo_id)
+        metrics["project_name"] = repo_id
         metrics["tool_metadata"] = pipeline.collect_tool_metadata(ckv_json, llm_provider=llm_provider)
-        metrics["scan_scope"] = pipeline.summarize_scan_scope(ckv_json, source_dir=staged)
+        metrics["scan_scope"] = pipeline.summarize_scan_scope(
+            ckv_json,
+            source_dir=staged,
+            extended_files_scanned=ext_scanned_files,
+        )
         out_json = os.path.join(reports_repos_dir, f"{repo_id}.json")
         out_md = os.path.join(reports_repos_dir, f"{repo_id}_SUMMARY.md")
         with open(out_json, "w", encoding="utf-8") as f:

@@ -15,6 +15,8 @@ import os
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 from collections import defaultdict
 from typing import Any, Dict, List, Optional, Tuple
@@ -91,20 +93,35 @@ def _extract_json_object(raw_text: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+def _translate_api_error_vi(code: Optional[int], detail: str) -> str:
+    """Translate common Gemini HTTP errors into concise Vietnamese."""
+    if code == 503:
+        return "Máy chủ Gemini đang quá tải tạm thời (HTTP 503), vui lòng thử lại sau."
+    if code == 429:
+        return "Vượt giới hạn lượt gọi Gemini API (HTTP 429), vui lòng chờ một lát."
+    if code in (400, 401, 403):
+        return f"API Key không hợp lệ hoặc yêu cầu bị từ chối (HTTP {code})."
+    if code == 404:
+        return "Không tìm thấy mô hình Gemini được cấu hình (HTTP 404)."
+    return f"Lỗi kết nối Gemini API (HTTP {code}): {detail}" if code else f"Lỗi kết nối Gemini API: {detail}"
+
+
 def request_llm_file_patch(
     file_path: str,
     sanitized_file_content: str,
     file_findings: List[Dict[str, Any]],
     api_key: str,
+    model_name: str = "gemini-3.8-flash",
 ) -> Tuple[str, str, Optional[str]]:
     """Call Gemini API to patch all IaC findings in one file while preserving functionality."""
+    clean_key = api_key.strip().strip("\"'")
     rules_list = "\n".join(
         f"- {f['rule_id']} (line {f['line_start']}): {f.get('rule_name', '')}"
         for f in file_findings
     )
     prompt = (
         "You are a DevSecOps security engineer. Fix ALL listed security misconfigurations "
-        "in the following Infrastructure-as-Code file while preserving functional intent and valid syntax.\n"
+        "in the following Infrastructure-as-Code or application file while preserving functional intent and valid syntax.\n"
         f"File: {file_path}\n"
         f"Findings to fix:\n{rules_list}\n\n"
         "File content (secrets redacted):\n"
@@ -116,25 +133,65 @@ def request_llm_file_patch(
 
     url = (
         "https://generativelanguage.googleapis.com/v1beta/models/"
-        f"gemini-2.5-flash:generateContent?key={api_key}"
+        f"{model_name}:generateContent"
     )
     payload = json.dumps(
         {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"responseMimeType": "application/json"},
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "responseSchema": {
+                    "type": "OBJECT",
+                    "properties": {
+                        "summary": {"type": "STRING"},
+                        "patched_content": {"type": "STRING"},
+                    },
+                    "required": ["summary", "patched_content"],
+                },
+            },
         }
     ).encode("utf-8")
-    req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"})
-    try:
-        with urllib.request.urlopen(req, timeout=45) as resp:
-            res_json = json.loads(resp.read().decode("utf-8"))
-            raw_text = res_json["candidates"][0]["content"]["parts"][0]["text"]
-            parsed = _extract_json_object(raw_text)
-            if not parsed or "patched_content" not in parsed:
-                return "LLM_PARSE_ERROR", "Khong phan tich duoc JSON ban va tu LLM.", None
-            return "LLM_API_SUCCESS", str(parsed.get("summary", "")), str(parsed["patched_content"])
-    except Exception as exc:
-        return f"LLM_API_ERROR ({exc})", f"Loi goi API LLM: {exc}", None
+
+    retry_delays = (2, 5, 10)
+    last_status = "LLM_API_ERROR"
+    last_msg = "Không thể kết nối Gemini API."
+
+    for attempt in range(len(retry_delays) + 1):
+        req = urllib.request.Request(
+            url,
+            data=payload,
+            headers={
+                "Content-Type": "application/json",
+                "x-goog-api-key": clean_key,
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                res_json = json.loads(resp.read().decode("utf-8"))
+                raw_text = res_json["candidates"][0]["content"]["parts"][0]["text"]
+                parsed = _extract_json_object(raw_text)
+                if not parsed or "patched_content" not in parsed:
+                    return "LLM_PARSE_ERROR", "Không phân tích được phản hồi JSON từ Gemini AI.", None
+                return "LLM_API_SUCCESS", str(parsed.get("summary", "")), str(parsed["patched_content"])
+        except urllib.error.HTTPError as exc:
+            detail = ""
+            try:
+                err_body = exc.read().decode("utf-8", errors="replace")
+                err_json = json.loads(err_body)
+                detail = err_json.get("error", {}).get("message") or err_body
+            except Exception:
+                detail = str(exc)
+            vi_msg = _translate_api_error_vi(exc.code, detail)
+            last_status = f"LLM_API_ERROR (HTTP {exc.code})"
+            last_msg = vi_msg
+            if exc.code in (429, 503) and attempt < len(retry_delays):
+                time.sleep(retry_delays[attempt])
+                continue
+            return last_status, last_msg, None
+        except Exception as exc:
+            return "LLM_API_ERROR", _translate_api_error_vi(None, str(exc)), None
+
+    return last_status, last_msg, None
 
 
 def run_llm_remediation_verify(
@@ -144,16 +201,17 @@ def run_llm_remediation_verify(
     out_json: str,
     out_md: str,
     dry_run: bool = False,
+    model_name: str = "gemini-3.8-flash",
 ) -> Dict[str, Any]:
     """Run before-scan, LLM file patching into isolated workspace, after-scan, and verify."""
-    os.makedirs("reports", exist_ok=True)
+    os.makedirs(os.path.join("reports", "raw"), exist_ok=True)
     src_base = os.path.basename(os.path.abspath(source_dir))
     dst_base = os.path.basename(os.path.abspath(out_workspace))
 
-    before_ckv = os.path.join("reports", f"_llm_{repo_id}_checkov_before.json")
-    before_gl = os.path.join("reports", f"_llm_{repo_id}_gitleaks_before.json")
-    after_ckv = os.path.join("reports", f"_llm_{repo_id}_checkov_after.json")
-    after_gl = os.path.join("reports", f"_llm_{repo_id}_gitleaks_after.json")
+    before_ckv = os.path.join("reports", "raw", f"_llm_{repo_id}_checkov_before.json")
+    before_gl = os.path.join("reports", "raw", f"_llm_{repo_id}_gitleaks_before.json")
+    after_ckv = os.path.join("reports", "raw", f"_llm_{repo_id}_checkov_after.json")
+    after_gl = os.path.join("reports", "raw", f"_llm_{repo_id}_gitleaks_after.json")
 
     _run_checkov(source_dir, before_ckv)
     has_gl_before = _run_gitleaks(source_dir, before_gl)
@@ -162,14 +220,15 @@ def run_llm_remediation_verify(
         before_ckv,
         before_gl if has_gl_before else None,
         repo_id=repo_id,
-        strip_prefixes=[src_base],
+        strip_prefixes=[os.path.abspath(source_dir), src_base],
     )
     seen_before = {(f["repo_id"], f["file_path"], f["rule_id"], f["line_start"]) for f in before_findings}
-    ext_before, _ = pipeline.scan_extended_files(source_dir, repo_id=repo_id, seen_keys=seen_before)
+    ext_before, ext_scanned_files = pipeline.scan_extended_files(source_dir, repo_id=repo_id, seen_keys=seen_before)
     before_findings.extend(ext_before)
 
     _copy_workspace(source_dir, out_workspace)
-    api_key = None if dry_run else os.getenv("GEMINI_API_KEY")
+    raw_key = None if dry_run else os.getenv("GEMINI_API_KEY")
+    api_key = raw_key.strip().strip("\"'") if raw_key else None
 
     by_file: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for f in before_findings:
@@ -186,17 +245,19 @@ def run_llm_remediation_verify(
 
         if not api_key:
             status = "SKIPPED_NO_API_KEY"
-            summary = "Chua dat GEMINI_API_KEY (hoac dang chay --dry-run); chua sinh ban va LLM."
+            summary = "Chưa thiết lập GEMINI_API_KEY (hoặc đang chạy --dry-run); chưa sinh bản vá AI."
             patched_content = None
         else:
             status, summary, patched_content = request_llm_file_patch(
-                rel_path, sanitized_content, file_findings, api_key
+                rel_path, sanitized_content, file_findings, api_key, model_name=model_name
             )
 
         if patched_content is not None:
             with open(abs_file, "w", encoding="utf-8") as fp:
                 fp.write(patched_content)
             patched_files += 1
+        elif status.startswith("LLM_"):
+            print(f"[CANH BAO] [{rel_path}] {summary}")
 
         for item in file_findings:
             item["patch_applied"] = patched_content is not None
@@ -209,7 +270,7 @@ def run_llm_remediation_verify(
             after_ckv,
             after_gl if has_gl_after else None,
             repo_id=repo_id,
-            strip_prefixes=[dst_base, src_base],
+            strip_prefixes=[os.path.abspath(out_workspace), dst_base, src_base],
         )
         seen_after = {(f["repo_id"], f["file_path"], f["rule_id"], f["line_start"]) for f in after_findings}
         ext_after, _ = pipeline.scan_extended_files(out_workspace, repo_id=repo_id, seen_keys=seen_after)
@@ -219,6 +280,17 @@ def run_llm_remediation_verify(
 
     metrics, remaining = pipeline.verify_rescan(before_findings, after_findings, repo_id=repo_id)
     metrics["patched_files_count"] = patched_files
+    metrics["project_name"] = src_base or repo_id
+    metrics["tool_metadata"] = pipeline.collect_tool_metadata(
+        before_ckv, llm_provider="none" if dry_run else "auto"
+    )
+    if not dry_run and api_key:
+        metrics["tool_metadata"]["llm_model"] = model_name
+    metrics["scan_scope"] = pipeline.summarize_scan_scope(
+        before_ckv,
+        source_dir=source_dir,
+        extended_files_scanned=ext_scanned_files,
+    )
 
     os.makedirs(os.path.dirname(out_json) or ".", exist_ok=True)
     with open(out_json, "w", encoding="utf-8") as f:
@@ -235,6 +307,7 @@ def main() -> None:
     parser.add_argument("--repo-id", default="PROJECT_LLM")
     parser.add_argument("--out-json", default="reports/llm_verification_report.json")
     parser.add_argument("--out-md", default="reports/LLM_VERIFICATION_REPORT.md")
+    parser.add_argument("--model", default=os.getenv("GEMINI_MODEL", "gemini-3.8-flash"), help="Gemini model name")
     parser.add_argument("--dry-run", action="store_true", help="Skip live Gemini API call")
     args = parser.parse_args()
 
@@ -245,11 +318,17 @@ def main() -> None:
         out_json=args.out_json,
         out_md=args.out_md,
         dry_run=args.dry_run,
+        model_name=args.model,
+    )
+    pass_text = (
+        f"{metrics['rescan_pass_rate_percent']}%"
+        if metrics.get("rescan_pass_rate_percent") is not None
+        else "Chưa có (chưa vá tệp nào)"
     )
     print(
-        f"[OK] [{args.repo_id}] Findings: {metrics['total_before']} | "
-        f"Patched files: {metrics['patched_files_count']} | "
-        f"Rescan pass rate: {metrics['rescan_pass_rate_percent']}"
+        f"[HOAN TAT] [{args.repo_id}] Tổng lỗi phát hiện: {metrics['total_before']} | "
+        f"Số tệp đã vá: {metrics['patched_files_count']} | "
+        f"Tỷ lệ vượt quét lại: {pass_text}"
     )
 
 

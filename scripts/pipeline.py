@@ -25,10 +25,109 @@ from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
-CAT_ACCESS = "Overly Permissive Access (Mở cổng / Quyền truy cập quá rộng)"
-CAT_STORAGE = "Public Storage (Kho lưu trữ công khai)"
-CAT_SECRETS = "Hardcoded Secrets (Bí mật ghi cứng trong mã)"
-CAT_OTHER = "Other IaC Misconfiguration (Cấu hình bảo mật IaC khác)"
+CAT_ACCESS = "Mở cổng / Quyền truy cập quá rộng"
+CAT_STORAGE = "Kho lưu trữ công khai"
+CAT_SECRETS = "Bí mật ghi cứng trong mã"
+CAT_OTHER = "Cấu hình bảo mật IaC khác"
+
+RULE_DESC_VI: Dict[str, str] = {
+    "CKV_AWS_16": "Mã hóa dữ liệu lưu trữ (at rest) cho RDS",
+    "CKV_AWS_17": "Không cho phép truy cập công khai (publicly accessible) vào RDS",
+    "CKV_AWS_18": "Bật ghi nhật ký truy cập (access logging) cho S3 bucket",
+    "CKV_AWS_19": "Bật mã hóa mặc định cho dữ liệu trên S3 bucket",
+    "CKV_AWS_20": "S3 bucket không được dùng ACL cho phép ĐỌC công khai",
+    "CKV_AWS_21": "Bật lưu phiên bản (versioning) cho S3 bucket",
+    "CKV_AWS_23": "Mỗi Security Group và rule cần có mô tả (description)",
+    "CKV_AWS_24": "Không mở cổng SSH (22) từ toàn Internet (0.0.0.0/0)",
+    "CKV_AWS_25": "Không mở cổng RDP (3389) từ toàn Internet (0.0.0.0/0)",
+    "CKV_AWS_41": "Không ghi cứng AWS access key / secret key trong provider",
+    "CKV_AWS_53": "Bật chặn ACL công khai (block_public_acls) cho S3 bucket",
+    "CKV_AWS_54": "Bật chặn policy công khai (block_public_policy) cho S3 bucket",
+    "CKV_AWS_55": "Bật bỏ qua ACL công khai (ignore_public_acls) cho S3 bucket",
+    "CKV_AWS_56": "Bật hạn chế bucket công khai (restrict_public_buckets) cho S3",
+    "CKV_AWS_57": "S3 bucket không được dùng ACL cho phép GHI công khai",
+    "CKV_AWS_79": "Bắt buộc dùng IMDSv2 (http_tokens = required) cho EC2",
+    "CKV_AWS_88": "EC2 instance không nên gán địa chỉ IP công khai",
+    "CKV_AWS_118": "Bật giám sát nâng cao (enhanced monitoring) cho RDS",
+    "CKV_AWS_126": "Bật giám sát chi tiết (detailed monitoring) cho EC2",
+    "CKV_AWS_129": "Bật xuất nhật ký (logs) cho RDS",
+    "CKV_AWS_133": "Bật sao lưu (backup retention) cho RDS",
+    "CKV_AWS_135": "Bật tối ưu EBS cho EC2 instance",
+    "CKV_AWS_144": "Bật sao lưu liên vùng (cross-region replication) cho S3 bucket",
+    "CKV_AWS_145": "Mã hóa S3 bucket mặc định bằng KMS",
+    "CKV_AWS_157": "Bật chế độ Multi-AZ cho RDS",
+    "CKV_AWS_161": "Bật xác thực IAM cho RDS database",
+    "CKV_AWS_226": "Bật tự động nâng cấp phiên bản nhỏ cho RDS",
+    "CKV_AWS_260": "Không mở cổng HTTP (80) từ toàn Internet (0.0.0.0/0)",
+    "CKV_AWS_293": "Bật bảo vệ chống xóa (deletion protection) cho RDS",
+    "CKV_AWS_353": "Bật Performance Insights cho RDS",
+    "CKV_AWS_382": "Không mở toàn bộ lưu lượng đi ra (egress 0.0.0.0/0 port -1)",
+    "CKV2_AWS_5": "Security Group phải được gắn vào tài nguyên sử dụng",
+    "CKV2_AWS_6": "S3 bucket phải có cấu hình Public Access Block",
+    "CKV2_AWS_30": "Bật Query Logging cho Postgres RDS",
+    "CKV2_AWS_41": "Gắn IAM role cho EC2 instance",
+    "CKV2_AWS_60": "Bật sao chép tags sang snapshot cho RDS",
+    "CKV2_AWS_61": "S3 bucket cần có cấu hình vòng đời (lifecycle)",
+    "CKV2_AWS_62": "S3 bucket nên bật thông báo sự kiện (event notifications)",
+    "CKV_K8S_8": "Cấu hình Liveness Probe cho container Kubernetes",
+    "CKV_K8S_9": "Cấu hình Readiness Probe cho container Kubernetes",
+    "CKV_K8S_10": "Thiết lập giới hạn tối thiểu CPU (CPU requests) cho container",
+    "CKV_K8S_11": "Thiết lập giới hạn tối đa CPU (CPU limits) cho container",
+    "CKV_K8S_12": "Thiết lập giới hạn tối thiểu RAM (Memory requests) cho container",
+    "CKV_K8S_13": "Thiết lập giới hạn tối đa RAM (Memory limits) cho container",
+    "CKV_K8S_14": "Cố định tag image Kubernetes, không dùng :latest hoặc để trống",
+    "CKV_K8S_15": "Đặt imagePullPolicy: Always cho container Kubernetes",
+    "CKV_K8S_16": "Không chạy container Kubernetes ở chế độ đặc quyền (privileged)",
+    "CKV_K8S_20": "Không cho phép leo thang đặc quyền (allowPrivilegeEscalation)",
+    "CKV_K8S_21": "Không dùng namespace mặc định (default) trong Kubernetes",
+    "CKV_K8S_22": "Dùng hệ thống tệp chỉ đọc (readOnlyRootFilesystem) cho container",
+    "CKV_K8S_23": "Hạn chế chạy container với quyền root",
+    "CKV_K8S_28": "Loại bỏ quyền mạng NET_RAW khỏi container",
+    "CKV_K8S_29": "Áp dụng securityContext cho Pod và container",
+    "CKV_K8S_31": "Thiết lập seccomp profile (docker/default hoặc runtime/default)",
+    "CKV_K8S_35": "Ưu tiên mount Secret dạng tệp thay vì biến môi trường",
+    "CKV_K8S_37": "Hạn chế cấp thêm Linux capabilities cho container",
+    "CKV_K8S_38": "Chỉ mount Service Account Token khi thực sự cần thiết",
+    "CKV_K8S_40": "Chạy container với UID cao để tránh xung đột với máy chủ",
+    "CKV_K8S_43": "Nên dùng image digest (SHA256) thay cho tag thông thường",
+    "CKV2_K8S_6": "Pod cần có NetworkPolicy kiểm soát lưu lượng mạng đi kèm",
+    "CKV_DOCKER_1": "Không mở cổng SSH (22) trong Dockerfile",
+    "CKV_DOCKER_2": "Bổ sung HEALTHCHECK cho Dockerfile",
+    "CKV_DOCKER_3": "Tạo và sử dụng USER không đặc quyền (non-root) trong Dockerfile",
+    "CKV_DOCKER_4": "Dùng COPY thay cho ADD trong Dockerfile",
+    "CKV_DOCKER_7": "Không dùng tag :latest cho base image trong Dockerfile",
+    "CKV_SECRET_2": "Phát hiện AWS Access Key ghi cứng trong mã",
+    "CKV_SECRET_6": "Phát hiện chuỗi bí mật có độ ngẫu nhiên cao (high entropy) trong mã",
+}
+
+
+def translate_rule_name(rule_id: str, rule_name: str) -> str:
+    """Return a natural Vietnamese description while preserving standard technical terms."""
+    rid = (rule_id or "").upper()
+    if rid in RULE_DESC_VI:
+        return RULE_DESC_VI[rid]
+    text = (rule_name or "").strip()
+    if not text:
+        return rid
+    replacements = [
+        (r"(?i)^Ensure that\s+", "Đảm bảo "),
+        (r"(?i)^Ensure no\s+", "Đảm bảo không có "),
+        (r"(?i)^Ensure every\s+", "Đảm bảo mọi "),
+        (r"(?i)^Ensure\s+", "Đảm bảo "),
+        (r"(?i)^Minimize the admission of\s+", "Hạn chế cấp phép "),
+        (r"(?i)\bshould not be used\b", "không nên sử dụng"),
+        (r"(?i)\bshould be set\b", "cần được thiết lập"),
+        (r"(?i)\bshould be configured\b", "cần được cấu hình"),
+        (r"(?i)\bshould have\b", "nên có"),
+        (r"(?i)\bshould not have\b", "không nên có"),
+        (r"(?i)\bis enabled\b", "được bật"),
+        (r"(?i)\bis attached to\b", "được gắn vào"),
+        (r"(?i)\bhas a\b", "có"),
+        (r"(?i)\bhas\b", "có"),
+    ]
+    for pat, rep in replacements:
+        text = re.sub(pat, rep, text)
+    return text
 
 ALL_CATEGORIES = [CAT_ACCESS, CAT_STORAGE, CAT_SECRETS, CAT_OTHER]
 
@@ -464,31 +563,31 @@ EXTENDED_SKIP_DIRS = {
 EXTENDED_RULES: List[Tuple[str, str, str, re.Pattern]] = [
     (
         "EXT_BIND_ALL",
-        "App binds to all interfaces (0.0.0.0) or wildcard CORS",
+        "Ứng dụng lắng nghe mọi địa chỉ (0.0.0.0) hoặc mở CORS '*'",
         CAT_ACCESS,
         re.compile(r'(?i)(?:0\.0\.0\.0|Access-Control-Allow-Origin["\']?\s*[:=]\s*["\']\*["\']|allowedOrigins\s*\(\s*["\']\*["\']|allow_origins\s*=\s*\[\s*["\']\*["\'])'),
     ),
     (
         "EXT_DEBUG_ENABLED",
-        "Debug mode enabled in application/config",
+        "Đang bật chế độ DEBUG trong mã nguồn hoặc cấu hình",
         CAT_OTHER,
         re.compile(r'(?i)\b(?:DEBUG\s*=\s*True|debug\s*=\s*True|spring\.jpa\.show-sql\s*=\s*true)\b'),
     ),
     (
         "EXT_SSL_DISABLED",
-        "TLS/SSL certificate verification disabled",
+        "Tắt kiểm tra chứng chỉ bảo mật TLS/SSL (verify=False)",
         CAT_ACCESS,
         re.compile(r'(?i)(?:verify\s*=\s*False|rejectUnauthorized\s*:\s*false|ssl\s*=\s*False)'),
     ),
     (
         "EXT_PUBLIC_ACL_CODE",
-        "Public ACL configured in application SDK code",
+        "Cấu hình quyền truy cập công khai (public-read/write) trong mã SDK",
         CAT_STORAGE,
         re.compile(r'(?i)(?:ACL\s*=\s*["\']public-read(?:-write)?["\']|public-read-write)'),
     ),
     (
         "EXT_HARDCODED_SECRET",
-        "Potential hardcoded password, secret, or connection string credential",
+        "Nghi ngờ ghi cứng mật khẩu, secret key hoặc chuỗi kết nối DB chứa mật khẩu",
         CAT_SECRETS,
         re.compile(
             r'(?i)(?:\b(?:password|passwd|db_pass|db_password|secret_key|jwt_secret|api_key|private_key)\b\s*[:=]\s*["\'][^"\']{4,}["\']|(?:mysql|postgres|postgresql|mongodb(?:\+srv)?|redis):\/\/[^:\s"\']+?:[^@\s"\']+@)'
@@ -496,7 +595,7 @@ EXTENDED_RULES: List[Tuple[str, str, str, re.Pattern]] = [
     ),
     (
         "EXT_INSECURE_EXEC",
-        "Insecure command execution or unsafe deserialization (shell=True / os.system / eval / pickle)",
+        "Thực thi lệnh hệ thống hoặc giải tuần tự không an toàn (shell=True / os.system / eval / pickle)",
         CAT_OTHER,
         re.compile(r'\b(?:os\.system\s*\(|eval\s*\(|pickle\.loads\s*\(|yaml\.load\s*\(|Runtime\.getRuntime\(\)\.exec\s*\()|shell\s*=\s*True'),
     ),
@@ -805,6 +904,24 @@ def _short_suggestion(text: str, max_len: int = 160) -> str:
     return compact[: max_len - 3] + "..."
 
 
+def _format_remediation_source(status: str) -> str:
+    mapping = {
+        "NO_API_KEY": "Chưa có API Key",
+        "LLM_API_SUCCESS": "Gemini AI",
+        "LLM_DISABLED": "Đã tắt AI",
+        "LLM_BUDGET_REACHED": "Vượt giới hạn gọi AI",
+    }
+    return mapping.get(status, status)
+
+
+def _format_rescan_status(status: str) -> str:
+    mapping = {
+        "PASSED_RESCAN": "Đạt quét lại",
+        "FAILED_STILL_PRESENT": "Chưa khắc phục",
+    }
+    return mapping.get(status, status)
+
+
 def export_markdown_summary(
     findings: List[Dict[str, Any]],
     metrics: Dict[str, Any],
@@ -828,9 +945,11 @@ def export_markdown_summary(
     else:
         status_label = f"PHÁT HIỆN {total_before} LỖI BẢO MẬT"
 
+    project_name = metrics.get("project_name") or metrics["repo_id"]
     lines = [
         "# Báo cáo Quét Lỗi Cấu hình Bảo mật IaC & Sinh Gợi ý Khắc phục",
         "",
+        f"- **Tên sản phẩm / dự án được quét:** **`{project_name}`**",
         f"- **Kết quả quét:** **`{status_label}`**",
         f"- **Mã dự án (`repo_id`):** `{metrics['repo_id']}`",
         f"- **Chế độ chạy:** `{'Kiểm chứng trước/sau (verify)' if is_verify else 'Quét đánh giá (scan)'}`",
@@ -904,7 +1023,7 @@ def export_markdown_summary(
         for (tool, rule_id, cat, rule_name), items in sorted(
             rule_groups.items(), key=lambda kv: (-len(kv[1]), kv[0][1])
         ):
-            desc = (rule_name or "").replace("|", "\\|")
+            desc = translate_rule_name(rule_id, rule_name).replace("|", "\\|")
             if is_verify:
                 passed_cnt = sum(1 for x in items if x.get("rescan_status") == "PASSED_RESCAN")
                 lines.append(f"| {tool} | `{rule_id}` | {cat} | {desc} | {len(items)} | {passed_cnt}/{len(items)} |")
@@ -924,18 +1043,18 @@ def export_markdown_summary(
 
         for f in findings:
             rem = f.get("remediation", {})
-            status = rem.get("status", "N/A")
+            status = _format_remediation_source(rem.get("status", "N/A"))
             suggestion = _short_suggestion(rem.get("suggestion", ""))
             snippet = _short_snippet(f.get("sanitized_code", ""))
             loc = f"`{f['file_path']}:{f['line_start']}`"
             if is_verify:
-                rescan_st = f"`{f.get('rescan_status', 'N/A')}`"
+                rescan_st = _format_rescan_status(f.get("rescan_status", "N/A"))
                 lines.append(
-                    f"| `{f['finding_id']}` | {f['tool']} | {f['category']} | `{f['rule_id']}` | {loc} | {rescan_st} | `{status}` | {suggestion} | `{snippet}` |"
+                    f"| `{f['finding_id']}` | {f['tool']} | {f['category']} | `{f['rule_id']}` | {loc} | {rescan_st} | {status} | {suggestion} | `{snippet}` |"
                 )
             else:
                 lines.append(
-                    f"| `{f['finding_id']}` | {f['tool']} | {f['category']} | `{f['rule_id']}` | {loc} | `{status}` | {suggestion} | `{snippet}` |"
+                    f"| `{f['finding_id']}` | {f['tool']} | {f['category']} | `{f['rule_id']}` | {loc} | {status} | {suggestion} | `{snippet}` |"
                 )
 
     if is_verify and remaining_findings:
@@ -943,7 +1062,7 @@ def export_markdown_summary(
         lines.append("| ID | Quy tắc | Tệp & Dòng | Mô tả |")
         lines.append("|---|---|---|---|")
         for rf in remaining_findings:
-            desc = (rf.get("rule_name") or "").replace("|", "\\|")
+            desc = translate_rule_name(rf["rule_id"], rf.get("rule_name", "")).replace("|", "\\|")
             lines.append(f"| `{rf['finding_id']}` | `{rf['rule_id']}` | `{rf['file_path']}:{rf['line_start']}` | {desc} |")
 
     new_after = metrics.get("new_after_findings") or []
@@ -952,7 +1071,7 @@ def export_markdown_summary(
         lines.append("| Quy tắc | Nhóm lỗi | Tệp & Dòng | Mô tả |")
         lines.append("|---|---|---|---|")
         for nf in new_after:
-            desc = (nf.get("rule_name") or "").replace("|", "\\|")
+            desc = translate_rule_name(nf["rule_id"], nf.get("rule_name", "")).replace("|", "\\|")
             lines.append(f"| `{nf['rule_id']}` | {nf['category']} | `{nf['file_path']}:{nf['line_start']}` | {desc} |")
 
     with open(out_md, "w", encoding="utf-8") as fp:
@@ -1071,6 +1190,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--out-json", default="reports/normalized_remediation_report.json")
     parser.add_argument("--out-md", default="reports/SUMMARY_REPORT.md")
     parser.add_argument("--source-dir", default="", help="Optional source directory for out-of-scope file stats")
+    parser.add_argument("--project-name", default="", help="Human-readable scanned project/product name")
     parser.add_argument("--after-dir", default="", help="Optional patched directory for extended verify scanning")
     parser.add_argument("--aggregate-dir", default="reports/repos")
     return parser.parse_args()
@@ -1133,6 +1253,13 @@ def main() -> None:
             after_findings.extend(ext_after)
 
     metrics, remaining_findings = verify_rescan(before_findings, after_findings, repo_id=args.repo_id)
+    project_name = args.project_name.strip()
+    if not project_name:
+        if args.source_dir:
+            project_name = os.path.basename(os.path.abspath(args.source_dir)) or args.repo_id
+        else:
+            project_name = args.repo_id
+    metrics["project_name"] = project_name
     metrics["tool_metadata"] = collect_tool_metadata(args.checkov_before, llm_provider=args.llm_provider)
     metrics["scan_scope"] = summarize_scan_scope(
         args.checkov_before,

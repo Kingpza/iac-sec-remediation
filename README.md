@@ -27,7 +27,7 @@ Tổng hợp thống kê ◄─ Quét lại kiểm chứng (Verify) ◄─ Sinh 
   - Kiểm tra xác nhận đồng ý qua tệp `consent_manifest.csv` trước khi khảo sát đồ án.
   - Tự động loại bỏ lịch sử `.git`, tệp `.env*`, chứng chỉ `*.pem`/`*.key` và thay thế bí mật/đường dẫn cá nhân thành `<REDACTED_...>` trước khi gửi ngữ cảnh tới API mô hình ngôn ngữ lớn.
 - **Sinh gợi ý & Kiểm chứng thực nghiệm:**
-  - Gọi **Gemini API** (`gemini-3.8-flash`, có thể đổi qua `--model` hoặc `GEMINI_MODEL`) giải thích nguyên nhân và đề xuất cấu hình sửa giữ nguyên chức năng.
+  - Gọi **Gemini API** (tự động chọn model khả dụng mới nhất như `gemini-3.8-flash` / `gemini-2.5-flash` và tự chuyển model dự phòng khi gặp `404`/`503`, hoặc chỉ định qua `--model` / `GEMINI_MODEL`) giải thích nguyên nhân và đề xuất cấu hình sửa giữ nguyên chức năng.
   - Áp dụng bản vá lên **bản sao cô lập** (không can thiệp mã gốc hay hạ tầng thật) và quét lại bằng cùng phiên bản công cụ để tính **Tỷ lệ vượt quét lại (Re-scan Pass Rate)**, đồng thời ghi nhận cảnh báo mới phát sinh (nếu có).
 - **Tích hợp CI/CD với GitHub Actions:** Đóng gói thành Composite Action dùng lại được cho mọi kho mã đồ án trên GitHub.
 
@@ -94,7 +94,7 @@ $env:GEMINI_API_KEY="API_KEY_CUA_BAN"
 python scripts\llm_remediate_and_verify.py --source "D:\duong_dan\ThuMucDoAn" --repo-id DO_AN_01
 ```
 
-- *(Tùy chọn)* Thêm cờ `--model gemini-3.8-flash` (hoặc đặt `$env:GEMINI_MODEL`) để chọn mô hình Gemini; thêm cờ `--dry-run` nếu muốn kiểm thử luồng tạo bản sao và đối chiếu mà chưa gọi API thực tế.
+- *(Tùy chọn)* Thêm cờ `--model <TEN_MODEL>` (mặc định `auto` tự dò model khả dụng) hoặc đặt `$env:GEMINI_MODEL`; thêm cờ `--dry-run` nếu muốn kiểm thử luồng tạo bản sao và đối chiếu mà chưa gọi API thực tế.
 - **Kết quả xuất ra:**
   - Báo cáo đối chiếu trước–sau và tỷ lệ vượt quét lại: `reports\LLM_VERIFICATION_REPORT.md`
   - Dữ liệu chi tiết JSON: `reports\llm_verification_report.json`

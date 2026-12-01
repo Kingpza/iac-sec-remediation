@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
@@ -493,13 +494,145 @@ def normalize_findings(
     return normalized
 
 
+FALLBACK_GEMINI_MODELS = [
+    "gemini-3.8-flash",
+    "gemini-3.8-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-2.0-flash",
+    "gemini-2.5-pro",
+]
+
+
+def translate_gemini_error_vi(code: Optional[int], detail: str) -> str:
+    """Translate common Gemini HTTP errors into concise Vietnamese."""
+    if code == 503:
+        return "Máy chủ Gemini đang quá tải tạm thời (HTTP 503), vui lòng thử lại sau."
+    if code == 429:
+        return "Vượt giới hạn lượt gọi Gemini API (HTTP 429), vui lòng chờ một lát."
+    if code in (400, 401, 403):
+        return f"API Key không hợp lệ hoặc bị từ chối quyền (HTTP {code})."
+    if code == 404:
+        return "Không tìm thấy mô hình Gemini được cấu hình (HTTP 404)."
+    return f"Lỗi kết nối Gemini API (HTTP {code}): {detail}" if code else f"Lỗi kết nối Gemini API: {detail}"
+
+
+def _model_priority_key(model_name: str) -> Tuple[int, int, int, str]:
+    low = model_name.lower()
+    is_pro = 1 if "pro" in low else 0
+    is_lite = 1 if "lite" in low else 0
+    ver_match = re.search(r"gemini-(\d+)(?:\.(\d+))?", low)
+    major = int(ver_match.group(1)) if ver_match else 0
+    minor = int(ver_match.group(2) or 0) if ver_match else 0
+    return (is_pro, -(major * 100 + minor), is_lite, low)
+
+
+def discover_gemini_models(api_key: str, preferred_model: Optional[str] = None) -> List[str]:
+    """Query /v1beta/models to find working Gemini generateContent models for this API key."""
+    clean_key = (api_key or "").strip().strip("\"'")
+    discovered: List[str] = []
+    if clean_key:
+        req = urllib.request.Request(
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            headers={"x-goog-api-key": clean_key},
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+                skip_tokens = ("embedding", "imagen", "veo", "tts", "audio", "robotics", "computer-use", "deep-research")
+                for m in data.get("models", []):
+                    methods = m.get("supportedGenerationMethods") or []
+                    if "generateContent" not in methods:
+                        continue
+                    short_name = (m.get("name") or "").split("/")[-1]
+                    low = short_name.lower()
+                    if not low.startswith("gemini-") or any(tok in low for tok in skip_tokens):
+                        continue
+                    discovered.append(short_name)
+        except Exception:
+            discovered = []
+
+    discovered = sorted(dict.fromkeys(discovered), key=_model_priority_key)
+    ordered: List[str] = []
+    pref = (preferred_model or "").strip()
+    if pref and pref.lower() != "auto":
+        ordered.append(pref)
+    for m in discovered or FALLBACK_GEMINI_MODELS:
+        if m not in ordered:
+            ordered.append(m)
+    for m in FALLBACK_GEMINI_MODELS:
+        if m not in ordered:
+            ordered.append(m)
+    return ordered
+
+
+def call_gemini_generate_content(
+    api_key: str,
+    payload_dict: Dict[str, Any],
+    candidate_models: List[str],
+    timeout_sec: int = 90,
+) -> Tuple[Optional[str], Optional[str], str, str]:
+    """Call Gemini generateContent across candidate models with retry & automatic model failover."""
+    clean_key = (api_key or "").strip().strip("\"'")
+    payload = json.dumps(payload_dict).encode("utf-8")
+    last_status = "LLM_API_ERROR"
+    last_msg = "Không thể kết nối Gemini API."
+
+    for model_name in list(candidate_models)[:5]:
+        url = (
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_name}:generateContent"
+        )
+        for attempt in range(2):
+            req = urllib.request.Request(
+                url,
+                data=payload,
+                headers={"Content-Type": "application/json", "x-goog-api-key": clean_key},
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                    res_json = json.loads(resp.read().decode("utf-8"))
+                    text = res_json["candidates"][0]["content"]["parts"][0]["text"]
+                    return text, model_name, "LLM_API_SUCCESS", ""
+            except urllib.error.HTTPError as exc:
+                detail = ""
+                try:
+                    err_body = exc.read().decode("utf-8", errors="replace")
+                    err_json = json.loads(err_body)
+                    detail = err_json.get("error", {}).get("message") or err_body
+                except Exception:
+                    detail = str(exc)
+                last_status = f"LLM_API_ERROR (HTTP {exc.code})"
+                last_msg = translate_gemini_error_vi(exc.code, detail)
+                if exc.code in (401, 403):
+                    return None, None, last_status, last_msg
+                if exc.code == 404:
+                    break
+                if exc.code in (429, 503) and attempt == 0:
+                    time.sleep(2)
+                    continue
+                break
+            except Exception as exc:
+                last_status = "LLM_API_ERROR"
+                last_msg = translate_gemini_error_vi(None, str(exc))
+                if "timed out" in str(exc).lower() and attempt == 0:
+                    time.sleep(2)
+                    continue
+                break
+
+    return None, None, last_status, last_msg
+
+
+_CACHED_GEMINI_MODELS: Dict[str, List[str]] = {}
+
+
 def generate_remediation(
     finding: Dict[str, Any],
     llm_provider: str = "auto",
     cache: Optional[Dict[Tuple[str, str], Dict[str, str]]] = None,
     llm_budget: Optional[List[int]] = None,
 ) -> Dict[str, str]:
-    """Generate remediation guidance via Gemini API."""
+    """Generate remediation guidance via Gemini API with automatic model discovery/failover."""
     cache_key = (finding["rule_id"], finding["sanitized_code"])
     if cache is not None and cache_key in cache:
         cached = dict(cache[cache_key])
@@ -529,38 +662,30 @@ def generate_remediation(
         "2. Đoạn mã sửa đề xuất (HCL/YAML/Dockerfile cụ thể)\n"
         "3. Cách kiểm chứng lại"
     )
-    try:
-        if llm_budget is not None:
-            llm_budget[0] -= 1
-        model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
-        url = (
-            "https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model_name}:generateContent"
-        )
-        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}]}).encode("utf-8")
-        req = urllib.request.Request(
-            url,
-            data=payload,
-            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-        )
-        with urllib.request.urlopen(req, timeout=25) as resp:
-            res_json = json.loads(resp.read().decode("utf-8"))
-            text = res_json["candidates"][0]["content"]["parts"][0]["text"]
-            result = {"status": "LLM_API_SUCCESS", "suggestion": text}
-            if cache is not None:
-                cache[cache_key] = result
-            return result
-    except urllib.error.HTTPError as exc:
-        detail = ""
-        try:
-            err_body = exc.read().decode("utf-8", errors="replace")
-            err_json = json.loads(err_body)
-            detail = err_json.get("error", {}).get("message") or err_body
-        except Exception:
-            detail = str(exc)
-        return {"status": f"LLM_API_ERROR (HTTP {exc.code}: {detail})".strip(), "suggestion": ""}
-    except Exception as exc:
-        return {"status": f"LLM_API_ERROR ({exc})", "suggestion": ""}
+    if llm_budget is not None:
+        llm_budget[0] -= 1
+
+    pref_model = os.getenv("GEMINI_MODEL", "auto").strip() or "auto"
+    disc_key = f"{api_key[:8]}:{pref_model}"
+    if disc_key not in _CACHED_GEMINI_MODELS:
+        _CACHED_GEMINI_MODELS[disc_key] = discover_gemini_models(api_key, pref_model)
+    candidates = _CACHED_GEMINI_MODELS[disc_key]
+
+    text, used_model, status, err_msg = call_gemini_generate_content(
+        api_key,
+        {"contents": [{"parts": [{"text": prompt}]}]},
+        candidates,
+        timeout_sec=60,
+    )
+    if text is not None:
+        if used_model and candidates and candidates[0] != used_model:
+            candidates.remove(used_model)
+            candidates.insert(0, used_model)
+        result = {"status": "LLM_API_SUCCESS", "model": used_model or "", "suggestion": text}
+        if cache is not None:
+            cache[cache_key] = result
+        return result
+    return {"status": status, "suggestion": err_msg}
 
 
 EXTENDED_SCAN_EXTS = {
@@ -711,12 +836,15 @@ def collect_tool_metadata(checkov_path: Optional[str], llm_provider: str = "auto
         except Exception:
             gitleaks_ver = "Đã cài đặt"
 
-    model_name = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
-    has_key = bool(os.getenv("GEMINI_API_KEY")) and llm_provider in ("auto", "gemini")
+    pref_model = os.getenv("GEMINI_MODEL", "auto").strip() or "auto"
+    raw_key = os.getenv("GEMINI_API_KEY") if llm_provider in ("auto", "gemini") else None
+    clean_key = raw_key.strip().strip("\"'") if raw_key else ""
+    disc_key = f"{clean_key[:8]}:{pref_model}"
+    active = (_CACHED_GEMINI_MODELS.get(disc_key) or [pref_model])[0]
     return {
         "checkov_version": checkov_ver,
         "gitleaks_version": gitleaks_ver,
-        "llm_model": model_name if has_key else "Không dùng (chỉ quét tĩnh)",
+        "llm_model": active if clean_key else "Không dùng (chỉ quét tĩnh)",
     }
 
 

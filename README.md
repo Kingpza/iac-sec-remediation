@@ -27,7 +27,7 @@ Tổng hợp thống kê ◄─ Quét lại kiểm chứng (Verify) ◄─ Sinh 
   - Chỉ xử lý đồ án có xác nhận đồng ý trong `consent_manifest.csv`.
   - Loại bỏ `.git`, `.env*`, `*.pem`/`*.key` và thay thế bí mật/đường dẫn cá nhân thành `<REDACTED_...>` trước khi gửi tới API mô hình ngôn ngữ lớn.
 - **Sinh gợi ý bằng Gemini API (`GEMINI_API_KEY`):**
-  - Mặc định dùng **Gemini API** với chuỗi model dự phòng `gemini-2.5-flash-lite` → `gemini-2.5-flash` → `gemini-3-flash` → `gemini-2.0-flash` → `gemini-flash-latest`.
+  - Mặc định dùng **Gemini API** với chuỗi model dự phòng `gemini-2.5-flash-lite` → `gemini-3.5-flash-lite` → `gemini-2.5-flash` → `gemini-3-flash` → `gemini-2.0-flash` → `gemini-flash-latest`.
   - Kiểm tra hợp lệ cú pháp (`JSON`, `YAML`, `Dockerfile`, `Terraform`, `Python`) trước khi áp dụng bản vá lên **bản sao cô lập**; nếu bản vá lỗi cú pháp hoặc xóa tài nguyên sẽ tự hoàn tác và ghi nhận `NOT_APPLIED`.
   - Hỗ trợ chế độ không dùng AI (`--llm-provider none`) để luôn chạy quét tĩnh ổn định kể cả khi không có API key.
 - **Sẵn sàng cho GitHub Codespaces & GitHub Actions:**

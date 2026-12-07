@@ -496,6 +496,7 @@ def normalize_findings(
 
 GEMINI_MODELS = [
     "gemini-2.5-flash-lite",
+    "gemini-3.5-flash-lite",
     "gemini-2.5-flash",
     "gemini-3-flash",
     "gemini-2.0-flash",
@@ -563,7 +564,7 @@ def call_gemini_native_chat(
 ) -> Tuple[Optional[str], Optional[str], str, str]:
     """Call Google Gemini / Vertex AI Express Mode native generateContent REST API."""
     clean_tok = _clean_secret_env(token) or ""
-    models = list(candidate_models or get_gemini_candidate_models())[:5]
+    models = list(candidate_models or get_gemini_candidate_models())[:6]
     last_status = "LLM_API_ERROR"
     last_msg = "Không thể kết nối Gemini API."
 

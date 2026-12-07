@@ -20,9 +20,9 @@ on:
         required: false
         default: "auto"
       llm_model:
-        description: "Tên mô hình Gemini (ví dụ: gemini-2.5-flash)"
+        description: "Tên mô hình Gemini (ví dụ: gemini-2.5-flash-lite)"
         required: false
-        default: "gemini-2.5-flash"
+        default: "gemini-2.5-flash-lite"
 
 permissions:
   contents: read
@@ -41,7 +41,7 @@ jobs:
           after_dir: ${{ inputs.after_dir || 'labs/student-demo-secure' }}
           repo_id: ${{ github.event.repository.name }}
           llm_provider: ${{ inputs.llm_provider || 'auto' }}
-          llm_model: ${{ inputs.llm_model || 'gemini-2.5-flash' }}
+          llm_model: ${{ inputs.llm_model || 'gemini-2.5-flash-lite' }}
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           max_llm_calls: "15"
 

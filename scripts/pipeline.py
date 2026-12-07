@@ -495,8 +495,8 @@ def normalize_findings(
 
 
 GEMINI_MODELS = [
-    "gemini-2.5-flash",
     "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
     "gemini-3-flash",
     "gemini-2.0-flash",
     "gemini-flash-latest",
@@ -1405,7 +1405,7 @@ def parse_args() -> argparse.Namespace:
         choices=["auto", "gemini", "none"],
         default="auto",
     )
-    parser.add_argument("--llm-model", default="", help="Preferred Gemini model name (e.g. gemini-2.5-flash)")
+    parser.add_argument("--llm-model", default="", help="Preferred Gemini model name (e.g. gemini-2.5-flash-lite)")
     parser.add_argument("--max-llm-calls", type=int, default=30)
     parser.add_argument("--out-json", default="reports/normalized_remediation_report.json")
     parser.add_argument("--out-md", default="reports/SUMMARY_REPORT.md")

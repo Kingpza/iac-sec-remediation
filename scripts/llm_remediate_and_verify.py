@@ -366,7 +366,7 @@ def main() -> None:
     parser.add_argument(
         "--model",
         default=os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "auto",
-        help="Gemini model name (e.g., gemini-2.5-flash) or 'auto'",
+        help="Gemini model name (e.g., gemini-2.5-flash-lite) or 'auto'",
     )
     parser.add_argument("--dry-run", action="store_true", help="Skip live LLM API call")
     args = parser.parse_args()

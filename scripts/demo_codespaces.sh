@@ -9,7 +9,7 @@ LLM_MODEL="${GITHUB_MODELS_MODEL:-openai/gpt-4o-mini}"
 mkdir -p reports/raw reports/repos
 
 echo "==================================================================="
-echo " DEMO TONG THE DE TAI: QUET LOI IAC & SINH GOI Y GITHUB MODELS API"
+echo " DEMO ĐỀ TÀI: Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục"
 echo "==================================================================="
 if [ -n "${GH_MODELS_TOKEN:-}" ]; then
   echo " - LLM Token : GH_MODELS_TOKEN (GitHub Models API - $LLM_MODEL)"

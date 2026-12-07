@@ -1136,7 +1136,7 @@ def export_markdown_summary(
 
     project_name = metrics.get("project_name") or metrics["repo_id"]
     lines = [
-        "# Báo cáo Quét Lỗi Cấu hình Bảo mật IaC & Sinh Gợi ý Khắc phục",
+        "# Báo cáo: Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục",
         "",
         f"- **Tên sản phẩm / dự án được quét:** **`{project_name}`**",
         f"- **Kết quả quét:** **`{status_label}`**",

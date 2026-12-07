@@ -1,4 +1,4 @@
-name: Quet loi cau hinh bao mat IaC & Sinh goi y khac phuc
+name: Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục
 
 on:
   push:

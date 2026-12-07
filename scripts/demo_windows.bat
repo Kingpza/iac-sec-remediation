@@ -22,7 +22,7 @@ if not exist "reports\raw" mkdir "reports\raw"
 if not exist "reports\repos" mkdir "reports\repos"
 
 echo ===================================================================
-echo  DEMO TONG THE DE TAI: QUET LOI IAC ^& SINH GOI Y GITHUB MODELS API
+echo  DEMO ĐỀ TÀI: Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục
 echo ===================================================================
 if not "%GH_MODELS_TOKEN%"=="" (
     echo  - LLM Token : GH_MODELS_TOKEN ^(GitHub Models API - %LLM_MODEL%^)

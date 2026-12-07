@@ -90,7 +90,7 @@ iac-sec-remediation/
 ## Cách 2: Chạy Tự Động Trên GitHub Actions (Không Cần Tạo Token)
 
 Workflow `.github/workflows/iac-security-scan.yml` đã bật sẵn `permissions: models: read`, cho phép GitHub Actions dùng trực tiếp `GITHUB_TOKEN` gọi GitHub Models API miễn phí:
-- Vào tab **Actions → Quet loi cau hinh bao mat IaC & Sinh goi y khac phuc → Run workflow**.
+- Vào tab **Actions → Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục → Run workflow**.
 - Chọn `target_dir` (mặc định `labs/student-demo-vulnerable`), `after_dir` (mặc định `labs/student-demo-secure`), `llm_provider: github`, `llm_model: openai/gpt-4o-mini` và nhấn **Run workflow**.
 - Xem báo cáo trực tiếp tại mục **Summary** hoặc tải bộ báo cáo tại **Artifacts**.
 

@@ -1,4 +1,4 @@
-name: "IaC Security Scan & LLM Remediation"
+name: "Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục"
 description: "Quét lỗi cấu hình bảo mật IaC (Checkov + Gitleaks + ExtendedAppScanner), ẩn danh bí mật, sinh gợi ý khắc phục bằng GitHub Models API và đối chiếu tỷ lệ vượt quét lại."
 
 inputs:

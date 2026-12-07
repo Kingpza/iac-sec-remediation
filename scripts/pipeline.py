@@ -496,12 +496,51 @@ def normalize_findings(
 
 GITHUB_MODELS_ENDPOINT = "https://models.github.ai/inference/chat/completions"
 
-FALLBACK_GITHUB_MODELS = [
-    "openai/gpt-4o-mini",
-    "openai/gpt-4.1-mini",
-    "meta/meta-llama-3.3-70b-instruct",
-    "openai/gpt-4o",
-]
+LLM_PROVIDER_CONFIG: Dict[str, Dict[str, Any]] = {
+    "gemini": {
+        "label": "Gemini API",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "env_vars": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
+        "model_env_vars": ("GEMINI_MODEL", "LLM_MODEL"),
+        "models": ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"],
+    },
+    "groq": {
+        "label": "Groq API",
+        "endpoint": "https://api.groq.com/openai/v1/chat/completions",
+        "env_vars": ("GROQ_API_KEY",),
+        "model_env_vars": ("GROQ_MODEL", "LLM_MODEL"),
+        "models": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+    },
+    "openrouter": {
+        "label": "OpenRouter API",
+        "endpoint": "https://openrouter.ai/api/v1/chat/completions",
+        "env_vars": ("OPENROUTER_API_KEY",),
+        "model_env_vars": ("OPENROUTER_MODEL", "LLM_MODEL"),
+        "models": ["openai/gpt-4o-mini", "google/gemini-2.0-flash-001", "meta-llama/llama-3.3-70b-instruct:free"],
+    },
+    "openai": {
+        "label": "OpenAI API",
+        "endpoint": "https://api.openai.com/v1/chat/completions",
+        "env_vars": ("OPENAI_API_KEY", "LLM_API_KEY"),
+        "model_env_vars": ("OPENAI_MODEL", "LLM_MODEL"),
+        "models": ["gpt-4o-mini", "gpt-4o"],
+    },
+    "github": {
+        "label": "GitHub Models API",
+        "endpoint": GITHUB_MODELS_ENDPOINT,
+        "env_vars": ("GH_MODELS_TOKEN", "GITHUB_TOKEN"),
+        "model_env_vars": ("GITHUB_MODELS_MODEL", "LLM_MODEL"),
+        "models": [
+            "openai/gpt-4o-mini",
+            "openai/gpt-4.1-mini",
+            "meta/meta-llama-3.3-70b-instruct",
+            "openai/gpt-4o",
+        ],
+    },
+}
+
+PROVIDER_PRIORITY = ["gemini", "groq", "openrouter", "openai", "github"]
+FALLBACK_GITHUB_MODELS = LLM_PROVIDER_CONFIG["github"]["models"]
 
 _ACTIVE_LLM_INFO: Dict[str, str] = {"provider": "", "model": ""}
 
@@ -518,46 +557,83 @@ def get_github_models_token() -> Optional[str]:
     return _clean_secret_env(os.getenv("GH_MODELS_TOKEN")) or _clean_secret_env(os.getenv("GITHUB_TOKEN"))
 
 
+def _get_provider_token(prov: str) -> Optional[str]:
+    cfg = LLM_PROVIDER_CONFIG.get(prov)
+    if not cfg:
+        return None
+    for env_name in cfg["env_vars"]:
+        tok = _clean_secret_env(os.getenv(env_name))
+        if tok:
+            return tok
+    return None
+
+
 def resolve_llm_provider(llm_provider: str = "auto") -> Tuple[str, Optional[str]]:
-    """Resolve active LLM provider and credential (GitHub Models API)."""
+    """Resolve active LLM provider and credential across supported OpenAI-compatible APIs."""
     prov = (llm_provider or "auto").strip().lower()
     if prov == "none":
         return "none", None
-    gh_tok = get_github_models_token()
-    if gh_tok:
-        return "github", gh_tok
+    if prov != "auto":
+        tok = _get_provider_token(prov)
+        return (prov, tok) if tok else ("none", None)
+    for candidate in PROVIDER_PRIORITY:
+        tok = _get_provider_token(candidate)
+        if tok:
+            return candidate, tok
     return "none", None
 
 
-def get_github_candidate_models(preferred_model: Optional[str] = None) -> List[str]:
-    pref = (preferred_model or os.getenv("GITHUB_MODELS_MODEL") or os.getenv("LLM_MODEL") or "").strip()
+def get_candidate_models_for_provider(provider: str, preferred_model: Optional[str] = None) -> List[str]:
+    cfg = LLM_PROVIDER_CONFIG.get(provider) or LLM_PROVIDER_CONFIG["github"]
+    pref = (preferred_model or "").strip()
+    if not pref or pref.lower() == "auto":
+        for env_name in cfg["model_env_vars"]:
+            val = (os.getenv(env_name) or "").strip()
+            if val and val.lower() != "auto":
+                pref = val
+                break
     ordered: List[str] = []
     if pref and pref.lower() != "auto":
         ordered.append(pref)
-    for m in FALLBACK_GITHUB_MODELS:
+    for m in cfg["models"]:
         if m not in ordered:
             ordered.append(m)
     return ordered
 
 
+def get_github_candidate_models(preferred_model: Optional[str] = None) -> List[str]:
+    return get_candidate_models_for_provider("github", preferred_model)
+
+
+def get_provider_endpoint(provider: str) -> str:
+    if provider == "openai":
+        custom = (os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL") or "").strip().rstrip("/")
+        if custom:
+            return custom if custom.endswith("/chat/completions") else f"{custom}/chat/completions"
+    cfg = LLM_PROVIDER_CONFIG.get(provider) or LLM_PROVIDER_CONFIG["github"]
+    return cfg["endpoint"]
+
+
+def translate_llm_error_vi(provider_label: str, code: Optional[int], detail: str) -> str:
+    """Translate common OpenAI-compatible HTTP errors into concise Vietnamese."""
+    if code in (401, 403):
+        return f"API key của {provider_label} chưa hợp lệ hoặc thiếu quyền (HTTP {code})."
+    if code == 429:
+        return f"Vượt giới hạn lượt gọi {provider_label} (HTTP 429), vui lòng chờ một lát."
+    if code == 404:
+        return f"Không tìm thấy mô hình trên {provider_label} (HTTP 404)."
+    if code in (500, 502, 503):
+        return f"Máy chủ {provider_label} đang bận tạm thời (HTTP {code}), vui lòng thử lại sau."
+    return f"Lỗi kết nối {provider_label} (HTTP {code}): {detail}" if code else f"Lỗi kết nối {provider_label}: {detail}"
+
+
 def translate_github_models_error_vi(code: Optional[int], detail: str) -> str:
     """Translate common GitHub Models HTTP errors into concise Vietnamese."""
-    if code in (401, 403):
-        return (
-            f"Token GitHub chưa hợp lệ hoặc thiếu quyền models:read (HTTP {code}). "
-            "Trên Codespaces hãy chạy export GH_MODELS_TOKEN=<PAT có quyền models:read>; "
-            "trên GitHub Actions hãy cấp permissions: models: read."
-        )
-    if code == 429:
-        return "Vượt giới hạn lượt gọi GitHub Models API (HTTP 429), vui lòng chờ một lát."
-    if code == 404:
-        return "Không tìm thấy mô hình GitHub Models được cấu hình (HTTP 404)."
-    if code in (500, 502, 503):
-        return f"Máy chủ GitHub Models đang bận tạm thời (HTTP {code}), vui lòng thử lại sau."
-    return f"Lỗi kết nối GitHub Models API (HTTP {code}): {detail}" if code else f"Lỗi kết nối GitHub Models API: {detail}"
+    return translate_llm_error_vi("GitHub Models API", code, detail)
 
 
-def call_github_models_chat(
+def call_openai_compatible_chat(
+    provider: str,
     token: str,
     messages: List[Dict[str, str]],
     candidate_models: Optional[List[str]] = None,
@@ -565,11 +641,14 @@ def call_github_models_chat(
     temperature: float = 0.2,
     timeout_sec: int = 90,
 ) -> Tuple[Optional[str], Optional[str], str, str]:
-    """Call GitHub Models Chat Completions API with retry & automatic model failover."""
+    """Call an OpenAI-compatible Chat Completions endpoint with retry & model failover."""
+    cfg = LLM_PROVIDER_CONFIG.get(provider) or LLM_PROVIDER_CONFIG["github"]
+    provider_label = cfg["label"]
+    endpoint = get_provider_endpoint(provider)
     clean_tok = _clean_secret_env(token) or ""
-    models = list(candidate_models or get_github_candidate_models())[:4]
+    models = list(candidate_models or get_candidate_models_for_provider(provider))[:4]
     last_status = "LLM_API_ERROR"
-    last_msg = "Không thể kết nối GitHub Models API."
+    last_msg = f"Không thể kết nối {provider_label}."
 
     headers = {
         "Content-Type": "application/json",
@@ -590,7 +669,7 @@ def call_github_models_chat(
                 body["response_format"] = response_format
 
             req = urllib.request.Request(
-                GITHUB_MODELS_ENDPOINT,
+                endpoint,
                 data=json.dumps(body).encode("utf-8"),
                 headers=headers,
             )
@@ -599,25 +678,32 @@ def call_github_models_chat(
                     raw_body = resp.read().decode("utf-8", errors="replace").strip()
                     if not raw_body:
                         last_status = "LLM_PARSE_ERROR"
-                        last_msg = f"[{model_name}] GitHub Models trả về phản hồi rỗng (HTTP {getattr(resp, 'status', 200)})."
+                        last_msg = f"[{model_name}] {provider_label} trả về phản hồi rỗng (HTTP {getattr(resp, 'status', 200)})."
                         if attempt == 0:
                             time.sleep(2)
                             continue
                         break
+                    if provider == "github" and raw_body.upper() == "OK":
+                        last_status = "LLM_API_RETIRED"
+                        last_msg = (
+                            "GitHub Models API (models.github.ai) đã ngừng hoạt động từ 30/07/2026 (trả về 'OK'). "
+                            "Vui lòng đặt GEMINI_API_KEY (miễn phí tại aistudio.google.com/apikey), GROQ_API_KEY hoặc OPENAI_API_KEY."
+                        )
+                        return None, None, last_status, last_msg
                     try:
                         res_json = json.loads(raw_body)
                     except json.JSONDecodeError:
                         last_status = "LLM_PARSE_ERROR"
                         snippet = raw_body[:160].replace("\n", " ")
-                        last_msg = f"[{model_name}] Phản hồi từ GitHub Models không phải JSON (HTTP {getattr(resp, 'status', 200)}): {snippet}"
+                        last_msg = f"[{model_name}] Phản hồi từ {provider_label} không phải JSON (HTTP {getattr(resp, 'status', 200)}): {snippet}"
                         break
                     choices = res_json.get("choices") or []
                     if not choices:
                         last_status = "LLM_PARSE_ERROR"
-                        last_msg = f"[{model_name}] Phản hồi từ GitHub Models không có trường choices."
+                        last_msg = f"[{model_name}] Phản hồi từ {provider_label} không có trường choices."
                         break
                     text = (choices[0].get("message") or {}).get("content") or ""
-                    _ACTIVE_LLM_INFO["provider"] = "github"
+                    _ACTIVE_LLM_INFO["provider"] = provider
                     _ACTIVE_LLM_INFO["model"] = model_name
                     return text, model_name, "LLM_API_SUCCESS", ""
             except urllib.error.HTTPError as exc:
@@ -625,15 +711,17 @@ def call_github_models_chat(
                 try:
                     err_body = exc.read().decode("utf-8", errors="replace")
                     err_json = json.loads(err_body)
+                    if isinstance(err_json, list) and err_json:
+                        err_json = err_json[0]
                     detail = (
                         err_json.get("error", {}).get("message")
-                        if isinstance(err_json.get("error"), dict)
-                        else err_json.get("message")
+                        if isinstance(err_json, dict) and isinstance(err_json.get("error"), dict)
+                        else (err_json.get("message") if isinstance(err_json, dict) else err_body)
                     ) or err_body
                 except Exception:
                     detail = str(exc)
                 last_status = f"LLM_API_ERROR (HTTP {exc.code})"
-                last_msg = f"[{model_name}] {translate_github_models_error_vi(exc.code, detail)}"
+                last_msg = f"[{model_name}] {translate_llm_error_vi(provider_label, exc.code, detail)}"
                 if exc.code in (401, 403):
                     return None, None, last_status, last_msg
                 if exc.code in (400, 422) and use_resp_fmt and attempt == 0:
@@ -651,7 +739,7 @@ def call_github_models_chat(
                 break
             except Exception as exc:
                 last_status = "LLM_API_ERROR"
-                last_msg = f"[{model_name}] {translate_github_models_error_vi(None, str(exc))}"
+                last_msg = f"[{model_name}] {translate_llm_error_vi(provider_label, None, str(exc))}"
                 if "timed out" in str(exc).lower() and attempt == 0:
                     time.sleep(2)
                     continue
@@ -660,7 +748,27 @@ def call_github_models_chat(
     return None, None, last_status, last_msg
 
 
-_CACHED_GITHUB_MODELS: List[str] = []
+def call_github_models_chat(
+    token: str,
+    messages: List[Dict[str, str]],
+    candidate_models: Optional[List[str]] = None,
+    response_format: Optional[Dict[str, Any]] = None,
+    temperature: float = 0.2,
+    timeout_sec: int = 90,
+) -> Tuple[Optional[str], Optional[str], str, str]:
+    """Backward-compatible wrapper for GitHub Models chat calls."""
+    return call_openai_compatible_chat(
+        "github",
+        token,
+        messages,
+        candidate_models=candidate_models,
+        response_format=response_format,
+        temperature=temperature,
+        timeout_sec=timeout_sec,
+    )
+
+
+_CACHED_MODELS_BY_PROVIDER: Dict[str, List[str]] = {}
 
 
 def generate_remediation(
@@ -702,10 +810,9 @@ def generate_remediation(
     if llm_budget is not None:
         llm_budget[0] -= 1
 
-    global _CACHED_GITHUB_MODELS
-    if not _CACHED_GITHUB_MODELS:
-        _CACHED_GITHUB_MODELS = get_github_candidate_models(preferred_model)
-    candidates = _CACHED_GITHUB_MODELS
+    if provider not in _CACHED_MODELS_BY_PROVIDER:
+        _CACHED_MODELS_BY_PROVIDER[provider] = get_candidate_models_for_provider(provider, preferred_model)
+    candidates = _CACHED_MODELS_BY_PROVIDER[provider]
     messages = [
         {
             "role": "system",
@@ -713,7 +820,8 @@ def generate_remediation(
         },
         {"role": "user", "content": prompt},
     ]
-    text, used_model, status, err_msg = call_github_models_chat(
+    text, used_model, status, err_msg = call_openai_compatible_chat(
+        provider,
         credential,
         messages,
         candidate_models=candidates,
@@ -725,14 +833,14 @@ def generate_remediation(
             candidates.insert(0, used_model)
         result = {
             "status": "LLM_API_SUCCESS",
-            "provider": "github",
+            "provider": provider,
             "model": used_model or "",
             "suggestion": text,
         }
         if cache is not None:
             cache[cache_key] = result
         return result
-    return {"status": status, "provider": "github", "suggestion": err_msg}
+    return {"status": status, "provider": provider, "suggestion": err_msg}
 
 EXTENDED_SCAN_EXTS = {
     ".py", ".ipynb", ".java", ".js", ".ts", ".jsx", ".tsx",
@@ -886,12 +994,14 @@ def collect_tool_metadata(checkov_path: Optional[str], llm_provider: str = "auto
     if provider == "none" or not credential:
         llm_desc = "Không dùng (chỉ quét tĩnh)"
     else:
+        cfg = LLM_PROVIDER_CONFIG.get(provider) or {}
+        label = cfg.get("label", provider)
         active = (
             _ACTIVE_LLM_INFO.get("model")
-            if _ACTIVE_LLM_INFO.get("provider") == "github" and _ACTIVE_LLM_INFO.get("model")
-            else get_github_candidate_models()[0]
+            if _ACTIVE_LLM_INFO.get("provider") == provider and _ACTIVE_LLM_INFO.get("model")
+            else get_candidate_models_for_provider(provider)[0]
         )
-        llm_desc = f"GitHub Models ({active})"
+        llm_desc = f"{label} ({active})"
     return {
         "checkov_version": checkov_ver,
         "gitleaks_version": gitleaks_ver,
@@ -1392,7 +1502,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--prowler-after", default="reports/raw/prowler_after.json")
     parser.add_argument("--strip-before-prefix", action="append", default=[])
     parser.add_argument("--strip-after-prefix", action="append", default=[])
-    parser.add_argument("--llm-provider", choices=["auto", "github", "none"], default="auto")
+    parser.add_argument(
+        "--llm-provider",
+        choices=["auto", "gemini", "groq", "openrouter", "openai", "github", "none"],
+        default="auto",
+    )
     parser.add_argument("--llm-model", default="", help="Preferred model name (e.g. openai/gpt-4o-mini)")
     parser.add_argument("--max-llm-calls", type=int, default=30)
     parser.add_argument("--out-json", default="reports/normalized_remediation_report.json")

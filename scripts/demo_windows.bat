@@ -8,7 +8,7 @@ cd /d "%ROOT_DIR%"
 set "VULN_DIR=labs\student-demo-vulnerable"
 set "SEC_DIR=labs\student-demo-secure"
 if "%LLM_PROVIDER%"=="" set "LLM_PROVIDER=auto"
-if "%GITHUB_MODELS_MODEL%"=="" (set "LLM_MODEL=openai/gpt-4o-mini") else (set "LLM_MODEL=%GITHUB_MODELS_MODEL%")
+if "%LLM_MODEL%"=="" set "LLM_MODEL=auto"
 
 set "PY_CMD=python"
 if exist "%ROOT_DIR%\.venv\Scripts\python.exe" set "PY_CMD=%ROOT_DIR%\.venv\Scripts\python.exe"
@@ -24,12 +24,20 @@ if not exist "reports\repos" mkdir "reports\repos"
 echo ===================================================================
 echo  DEMO ĐỀ TÀI: Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục
 echo ===================================================================
-if not "%GH_MODELS_TOKEN%"=="" (
-    echo  - LLM Token : GH_MODELS_TOKEN ^(GitHub Models API - %LLM_MODEL%^)
-) else if not "%GITHUB_TOKEN%"=="" (
-    echo  - LLM Token : GITHUB_TOKEN ^(GitHub Models API - %LLM_MODEL%^)
+if not "%GEMINI_API_KEY%"=="" (
+    echo  - LLM Key   : GEMINI_API_KEY ^(Google Gemini API - %LLM_MODEL%^)
+) else if not "%GOOGLE_API_KEY%"=="" (
+    echo  - LLM Key   : GOOGLE_API_KEY ^(Google Gemini API - %LLM_MODEL%^)
+) else if not "%GROQ_API_KEY%"=="" (
+    echo  - LLM Key   : GROQ_API_KEY ^(Groq API - %LLM_MODEL%^)
+) else if not "%OPENROUTER_API_KEY%"=="" (
+    echo  - LLM Key   : OPENROUTER_API_KEY ^(OpenRouter API - %LLM_MODEL%^)
+) else if not "%OPENAI_API_KEY%"=="" (
+    echo  - LLM Key   : OPENAI_API_KEY ^(OpenAI API - %LLM_MODEL%^)
+) else if not "%GH_MODELS_TOKEN%"=="" (
+    echo  - LLM Key   : GH_MODELS_TOKEN ^(Luu y: GitHub Models da ngung; nen dung GEMINI_API_KEY hoac GROQ_API_KEY^)
 ) else (
-    echo  - LLM Token : CHUA THIET LAP ^(se chay che do quet tinh; dat $env:GH_MODELS_TOKEN=... de goi AI^)
+    echo  - LLM Key   : CHUA THIET LAP ^(chay che do quet tinh; dat $env:GEMINI_API_KEY=... de goi AI^)
 )
 echo.
 

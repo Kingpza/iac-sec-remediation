@@ -4,19 +4,25 @@ set -euo pipefail
 VULN_DIR="labs/student-demo-vulnerable"
 SEC_DIR="labs/student-demo-secure"
 LLM_PROVIDER="${LLM_PROVIDER:-auto}"
-LLM_MODEL="${GITHUB_MODELS_MODEL:-openai/gpt-4o-mini}"
+LLM_MODEL="${LLM_MODEL:-auto}"
 
 mkdir -p reports/raw reports/repos
 
 echo "==================================================================="
 echo " DEMO ĐỀ TÀI: Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục"
 echo "==================================================================="
-if [ -n "${GH_MODELS_TOKEN:-}" ]; then
-  echo " - LLM Token : GH_MODELS_TOKEN (GitHub Models API - $LLM_MODEL)"
-elif [ -n "${GITHUB_TOKEN:-}" ]; then
-  echo " - LLM Token : GITHUB_TOKEN (Luu y: tren Codespaces can PAT quyen models:read)"
+if [ -n "${GEMINI_API_KEY:-}" ] || [ -n "${GOOGLE_API_KEY:-}" ]; then
+  echo " - LLM Key   : GEMINI_API_KEY (Google Gemini API - model: $LLM_MODEL)"
+elif [ -n "${GROQ_API_KEY:-}" ]; then
+  echo " - LLM Key   : GROQ_API_KEY (Groq API - model: $LLM_MODEL)"
+elif [ -n "${OPENROUTER_API_KEY:-}" ]; then
+  echo " - LLM Key   : OPENROUTER_API_KEY (OpenRouter API - model: $LLM_MODEL)"
+elif [ -n "${OPENAI_API_KEY:-}" ]; then
+  echo " - LLM Key   : OPENAI_API_KEY (OpenAI API - model: $LLM_MODEL)"
+elif [ -n "${GH_MODELS_TOKEN:-}" ]; then
+  echo " - LLM Key   : GH_MODELS_TOKEN (Luu y: GitHub Models da ngung tu 30/07/2026; nen dung GEMINI_API_KEY hoac GROQ_API_KEY)"
 else
-  echo " - LLM Token : CHUA THIET LAP (se chay che do quet tinh; dat export GH_MODELS_TOKEN=... de goi AI)"
+  echo " - LLM Key   : CHUA THIET LAP (chay che do quet tinh; dat export GEMINI_API_KEY=... de goi AI)"
 fi
 echo ""
 

@@ -69,11 +69,26 @@ iac-sec-remediation/
 
 ---
 
+## Chuẩn Bị `GEMINI_API_KEY` Để Chạy Thử Demo (Miễn Phí)
+
+Để bật tính năng **sinh gợi ý khắc phục và tự vá kiểm chứng bằng AI (Gemini API)**, người dùng cần tạo 1 API key miễn phí từ Google AI Studio (chỉ mất khoảng 1 phút):
+
+1. Truy cập **Google AI Studio**: `https://aistudio.google.com/apikey` và đăng nhập bằng tài khoản Google cá nhân.
+2. Nhấn **Create API key** → chọn một Google Cloud project có sẵn (hoặc nhấn **Create API key in new project**).
+3. Sao chép chuỗi key (dạng `AIza...`) và dùng cho một trong các môi trường bên dưới:
+   - **GitHub Codespaces / Linux / macOS / Git Bash:** chạy `export GEMINI_API_KEY="AIza..."` trong terminal trước khi chạy script demo.
+   - **VS Code / Windows PowerShell:** chạy `$env:GEMINI_API_KEY="AIza..."` trong terminal trước khi chạy script demo.
+   - **GitHub Actions:** vào repo trên GitHub → **Settings → Secrets and variables → Actions → New repository secret**, đặt Name là `GEMINI_API_KEY` và dán key vào mục Secret.
+
+> **Lưu ý bảo mật:** Không commit hoặc ghi cứng `GEMINI_API_KEY` vào mã nguồn hay tệp `.env` đẩy lên Git. Nếu chưa có key, bạn vẫn có thể chạy toàn bộ quy trình quét tĩnh Checkov + Gitleaks bình thường (hệ thống tự chuyển sang chế độ không dùng AI khi không thấy `GEMINI_API_KEY`).
+
+---
+
 ## Cách 1: Chạy Demo Nhanh Trên GitHub Codespaces (Khuyến nghị)
 
 1. Tạo repository trên GitHub (khuyến nghị **Public**) và đẩy toàn bộ thư mục `iac-sec-remediation` lên nhánh `main`.
 2. Nhấn **Code → Codespaces → Create codespace on main**; chờ 1–2 phút để `.devcontainer/setup.sh` cài đặt tự động **Checkov** và **Gitleaks**.
-3. Tạo API key miễn phí tại **Google AI Studio** (`https://aistudio.google.com/apikey`), sau đó chạy trong terminal Codespaces:
+3. Dán `GEMINI_API_KEY` vừa tạo ở bước trên và chạy trong terminal Codespaces:
    ```bash
    export GEMINI_API_KEY="KEY_CUA_BAN"
    bash scripts/demo_codespaces.sh
@@ -86,41 +101,114 @@ iac-sec-remediation/
 
 ---
 
-## Cách 2: Chạy Tự Động Trên GitHub Actions
+## Cách 2: Chạy Tự Động Trên GitHub Actions (RQ4)
 
-Thêm secret `GEMINI_API_KEY` vào **Settings → Secrets and variables → Actions** (nếu muốn bật AI; nếu không có vẫn chạy quét tĩnh):
+Thêm secret `GEMINI_API_KEY` vào **Settings → Secrets and variables → Actions** (nếu muốn bật AI; nếu không có, hệ thống vẫn chạy quét tĩnh ổn định ở chế độ không dùng LLM):
 - Vào tab **Actions → Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục → Run workflow**.
 - Chọn `target_dir` (mặc định `labs/student-demo-vulnerable`), `after_dir` (mặc định `labs/student-demo-secure`), `llm_provider: auto`, `llm_model: gemini-2.5-flash-lite` và nhấn **Run workflow**.
-- Xem báo cáo trực tiếp tại mục **Summary** hoặc tải bộ báo cáo tại **Artifacts**.
+- Xem báo cáo trực tiếp tại mục **Summary** (kèm khối **Nhật ký thực thi GitHub Actions (RQ4)** ghi nhận `Run ID`, cấu hình và thời gian chạy tính bằng giây) hoặc tải bộ báo cáo tại **Artifacts** (`iac-security-audit-reports`).
 
 ---
 
-## Cách 3: Chạy Trên Máy Cá Nhân (Windows / Linux)
+## Cách 3: Chạy Trực Tiếp Trên VS Code (Windows / Linux / macOS)
 
-```powershell
-pip install checkov pyyaml
-winget install Gitleaks.Gitleaks
-$env:GEMINI_API_KEY="KEY_CUA_BAN"
+1. Mở thư mục dự án trong VS Code (**File → Open Folder...** → chọn `iac-sec-remediation`).
+2. Mở Terminal tích hợp bằng phím tắt `` Ctrl + ` `` (hoặc **Terminal → New Terminal**).
+3. Cài đặt công cụ (khuyến nghị tạo `.venv` vì `scripts\demo_windows.bat` tự động ưu tiên dùng `.venv\Scripts\python.exe` nếu có):
+   - **Windows (PowerShell):**
+     ```powershell
+     python -m venv .venv
+     .\.venv\Scripts\Activate.ps1
+     pip install checkov pyyaml
+     winget install Gitleaks.Gitleaks
 
-.\scan_folder.bat "labs\student-demo-vulnerable" LAB_VULN_01
-python scripts\llm_remediate_and_verify.py --source "labs\student-demo-vulnerable" --repo-id LAB_LLM_AUTO --llm-provider gemini
-# Hoặc chạy trọn gói 4 bước giống Codespaces:
-.\scripts\demo_windows.bat
+     $env:GEMINI_API_KEY="KEY_CUA_BAN"
+     # Chạy trọn gói demo 4 bước:
+     .\scripts\demo_windows.bat
+
+     # Hoặc chạy từng bước riêng lẻ:
+     .\scan_folder.bat "labs\student-demo-vulnerable" LAB_VULN_01
+     python scripts\llm_remediate_and_verify.py --source "labs\student-demo-vulnerable" --repo-id LAB_LLM_AUTO --llm-provider gemini
+     ```
+   - **Linux / macOS / Git Bash:**
+     ```bash
+     python3 -m venv .venv
+     source .venv/bin/activate
+     pip install checkov pyyaml
+     # Cài gitleaks (Linux: tải bản v8.21.2 hoặc brew install gitleaks trên macOS)
+
+     export GEMINI_API_KEY="KEY_CUA_BAN"
+     bash scripts/demo_codespaces.sh
+     ```
+4. *(Tùy chọn — Dev Container trên VS Code)*: Nếu máy đã cài Docker và extension **Dev Containers**, nhấn `Ctrl + Shift + P` → **Dev Containers: Reopen in Container** để VS Code tự dựng sẵn môi trường Python 3.11, Checkov và Gitleaks theo `.devcontainer/devcontainer.json`.
+5. Mở các tệp báo cáo trong thư mục `reports/` (`SUMMARY_REPORT.md`, `LAB_VERIFY_REPORT.md`, `LLM_VERIFICATION_REPORT.md`, `AGGREGATE_SUMMARY.md`) và nhấn `Ctrl + Shift + V` để xem bản **Markdown Preview**.
+
+---
+
+## Cách 4: Quét Hàng Loạt Tập Đồ Án Sinh Viên Có Đồng Ý & Ẩn Danh (RQ1, RQ2)
+
+Quy trình chỉ xử lý các đồ án có xác nhận đồng ý rõ ràng trong `consent_manifest.csv`, tự động loại bỏ `.git`, `.env*`, `*.pem`/`*.key` và ẩn danh hóa mã kho trước khi phân tích:
+
+```bash
+# 1. Tạo tệp mẫu danh sách đồng ý
+python3 scripts/prepare_student_repos.py --init-manifest dataset/consent_manifest.csv
+
+# 2. Đặt các thư mục đồ án vào dataset/raw_student_repos/ và điền cột consented=yes
+# 3. Chạy ẩn danh hóa, quét Checkov + Gitleaks + ExtendedAppScanner, sinh gợi ý & tổng hợp
+python3 scripts/prepare_student_repos.py \
+  --raw-dir dataset/raw_student_repos \
+  --manifest dataset/consent_manifest.csv \
+  --staged-dir dataset/anonymized_staging \
+  --reports-dir reports/repos \
+  --llm-provider auto
+```
+
+Kết quả từng đồ án lưu tại `reports/repos/<REPO_ID>.json` (và `<REPO_ID>_SUMMARY.md`), bảng tổng hợp toàn tập lưu tại `reports/AGGREGATE_SUMMARY.md` và `reports/aggregate_report.json`. Có thể chạy lại bước tổng hợp độc lập qua:
+
+```bash
+python3 scripts/pipeline.py --mode aggregate --aggregate-dir reports/repos --out-json reports/aggregate_report.json --out-md reports/AGGREGATE_SUMMARY.md
 ```
 
 ---
 
-## Công thức đánh giá & Biểu mẫu kiểm tra thủ công
+## Tùy Chọn: Đối Chiếu Hạ Tầng Đám Mây Thử Nghiệm Với Prowler
+
+Nếu có tài khoản đám mây thử nghiệm được cấp phép (AWS Sandbox), có thể xuất báo cáo JSON từ **Prowler** (hỗ trợ cả Prowler v3 legacy JSON và v4 OCSF JSON) và truyền qua `--prowler-before` / `--prowler-after` của `scripts/pipeline.py`. Theo phạm vi đề tài, kết quả kiểm tra môi trường đã triển khai **được tách riêng và không gộp vào số liệu quét mã tĩnh chính**:
+
+```bash
+python3 scripts/pipeline.py \
+  --mode scan \
+  --repo-id "AWS_SANDBOX_PROWLER" \
+  --prowler-before reports/raw/prowler_before.json \
+  --llm-provider none \
+  --out-json reports/prowler_report.json \
+  --out-md reports/PROWLER_SUMMARY.md
+```
+
+---
+
+## Công thức đánh giá, Biểu mẫu kiểm tra thủ công (RQ3) & Đối chiếu RQ1–RQ4
 
 $$
 \text{Tỷ lệ vượt quét lại (\%)} = \frac{\text{Số phát hiện vượt quét lại}}{\text{Số phát hiện đã áp dụng sửa và quét lại hợp lệ}} \times 100\%
 $$
 
-| STT | Mã Finding (`finding_id`) | Quy tắc (`rule_id`) | Nhóm lỗi | Đúng bảo mật (0–2) | Giữ chức năng (0–2) | Vượt quét lại | Ghi chú |
-| :-: | :--- | :--- | :--- | :-: | :-: | :-: | :--- |
-| 1 | `...` | `CKV_AWS_24` | Mở cổng / Quyền truy cập quá rộng | - | - | - | - |
-| 2 | `...` | `CKV_AWS_20` | Kho lưu trữ công khai | - | - | - | - |
-| 3 | `...` | `CKV_SECRET_2` | Bí mật ghi cứng trong mã | - | - | - | - |
+### Biểu mẫu đánh giá thủ công mẫu gợi ý (RQ3)
+
+| STT | Mã Finding (`finding_id`) | Quy tắc (`rule_id`) | Nhóm lỗi | Đúng bảo mật (0–2) | Khả thi / Giữ chức năng (0–2) | Không tạo lỗi mới (Có/Không) | Vượt quét lại | Nghi ngờ dương tính giả / Ghi chú |
+| :-: | :--- | :--- | :--- | :-: | :-: | :-: | :-: | :--- |
+| 1 | `...` | `CKV_AWS_24` | Mở cổng / Quyền truy cập quá rộng | - | - | - | - | - |
+| 2 | `...` | `CKV_AWS_20` | Kho lưu trữ công khai | - | - | - | - | - |
+| 3 | `...` | `CKV_SECRET_2` | Bí mật ghi cứng trong mã | - | - | - | - | - |
+
+### Bảng đối chiếu Câu hỏi nghiên cứu (RQ1–RQ4) với sản phẩm đầu ra
+
+| Câu hỏi nghiên cứu | Thành phần / Script thực hiện | Đầu ra phục vụ báo cáo |
+| :--- | :--- | :--- |
+| **RQ1** (Phân bố nhóm lỗi trong tập khảo sát) | `scripts/prepare_student_repos.py`, `scripts/pipeline.py --mode aggregate` | `reports/AGGREGATE_SUMMARY.md`, `reports/aggregate_report.json` |
+| **RQ2** (Tỷ lệ gợi ý LLM vượt quét lại) | `scripts/llm_remediate_and_verify.py`, `scripts/pipeline.py --mode verify` | `reports/LLM_VERIFICATION_REPORT.md`, `reports/LAB_VERIFY_REPORT.md` |
+| **RQ3** (Đánh giá thủ công tính đúng & khả thi) | Đối chiếu `reports/SUMMARY_REPORT.md` với `reports/llm_patched_preview/` | Bảng chấm thủ công theo biểu mẫu RQ3 ở trên |
+| **RQ4** (Tích hợp & lặp lại trên GitHub Actions) | `.github/actions/iac-sec-scan/action.yml`, `.github/workflows/iac-security-scan.yml` | GitHub Actions **Summary** (kèm thời gian chạy) & **Artifacts** |
 
 ---
 

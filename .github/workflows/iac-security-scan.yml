@@ -34,6 +34,10 @@ jobs:
       - name: Lấy mã nguồn kho lưu trữ
         uses: actions/checkout@v4
 
+      - name: Ghi nhận thời điểm bắt đầu (RQ4)
+        id: timer_start
+        run: echo "start_ts=$(date +%s)" >> "$GITHUB_OUTPUT"
+
       - name: Chạy Composite Action Quét IaC & Sinh gợi ý Gemini API
         uses: ./.github/actions/iac-sec-scan
         with:
@@ -44,6 +48,22 @@ jobs:
           llm_model: ${{ inputs.llm_model || 'gemini-2.5-flash-lite' }}
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           max_llm_calls: "15"
+
+      - name: Ghi nhận nhật ký thực thi & thời gian chạy (RQ4)
+        if: always()
+        run: |
+          END_TS=$(date +%s)
+          ELAPSED=$((END_TS - ${{ steps.timer_start.outputs.start_ts }}))
+          {
+            echo ""
+            echo "---"
+            echo "### Nhật ký thực thi GitHub Actions (RQ4)"
+            echo "- **Run ID / Lần chạy:** \`${{ github.run_id }}\` (lần #\`${{ github.run_number }}\`)"
+            echo "- **Thư mục quét:** \`${{ inputs.target_dir || 'labs/student-demo-vulnerable' }}\`"
+            echo "- **Thư mục đối chiếu:** \`${{ inputs.after_dir || 'labs/student-demo-secure' }}\`"
+            echo "- **Cấu hình LLM:** provider=\`${{ inputs.llm_provider || 'auto' }}\`, model=\`${{ inputs.llm_model || 'gemini-2.5-flash-lite' }}\`"
+            echo "- **Thời gian thực thi action:** \`${ELAPSED} giây\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Lưu trữ gói báo cáo kiểm tra (Artifact)
         uses: actions/upload-artifact@v4

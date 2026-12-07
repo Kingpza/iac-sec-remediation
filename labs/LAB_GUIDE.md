@@ -27,10 +27,15 @@ Bộ lab đi kèm đề tài *"Quét lỗi cấu hình bảo mật trong mã h�
    Mở `reports/SUMMARY_REPORT.md` để phân tích phân bố 4 nhóm lỗi và đọc gợi ý do Gemini API đề xuất.
 2. **Bước 2 — Chạy tự động vá bản sao cô lập & kiểm chứng quét lại:**
    ```bash
-   python3 scripts/llm_remediate_and_verify.py      --source labs/student-demo-vulnerable      --out-workspace reports/llm_patched_preview      --repo-id LAB_LLM_AUTO      --llm-provider github
+   python3 scripts/llm_remediate_and_verify.py \
+     --source labs/student-demo-vulnerable \
+     --out-workspace reports/llm_patched_preview \
+     --repo-id LAB_LLM_AUTO \
+     --llm-provider auto
    ```
+   *(Dùng `--llm-provider gemini` nếu muốn ép gọi Gemini API, hoặc `--llm-provider none` khi chạy không có API key.)*
    Mở `reports/LLM_VERIFICATION_REPORT.md` và đối chiếu tệp trong `reports/llm_patched_preview/` với bản gốc.
-3. **Bước 3 — Chấm thủ công mẫu gợi ý:**
-   Chọn tối thiểu 5 phát hiện đại diện từ 4 nhóm lỗi, chấm điểm theo 2 tiêu chí: *Đúng bảo mật (0–2)* và *Giữ chức năng (0–2)* theo biểu mẫu trong `README.md`.
-4. **Bước 4 — Chạy Demo tổng thể đối chiếu `vulnerable` vs `secure`:**
-   Chạy `bash scripts/demo_codespaces.sh` để sinh đầy đủ 4 báo cáo trình diễn.
+3. **Bước 3 — Chấm thủ công mẫu gợi ý (RQ3):**
+   Chọn tối thiểu 5 phát hiện đại diện từ các nhóm lỗi, chấm điểm theo 3 tiêu chí: *Đúng bảo mật (0–2)*, *Giữ chức năng / Khả thi (0–2)*, *Không tạo lỗi mới* và ghi chú trường hợp nghi ngờ dương tính giả theo biểu mẫu trong `README.md`.
+4. **Bước 4 — Chạy Demo tổng thể đối chiếu `vulnerable` vs `secure` (và ghi nhận RQ4):**
+   Chạy `bash scripts/demo_codespaces.sh` (hoặc `.\scripts\demo_windows.bat` trên Windows) để sinh đầy đủ 4 báo cáo trình diễn; nếu chạy trên GitHub Actions, lưu lại nhật ký chạy và thời gian thực thi trong mục **Summary** để phục vụ đánh giá RQ4.

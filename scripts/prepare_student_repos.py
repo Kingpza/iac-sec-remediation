@@ -192,7 +192,7 @@ def main() -> None:
     parser.add_argument("--manifest", default="dataset/consent_manifest.csv", help="Consent manifest CSV")
     parser.add_argument("--staged-dir", default="dataset/anonymized_staging", help="Anonymized staging folder")
     parser.add_argument("--reports-dir", default="reports/repos", help="Output per-repo JSON directory")
-    parser.add_argument("--llm-provider", choices=["auto", "github", "none"], default="auto")
+    parser.add_argument("--llm-provider", choices=["auto", "gemini", "none"], default="auto")
     args = parser.parse_args()
 
     if args.init_manifest:

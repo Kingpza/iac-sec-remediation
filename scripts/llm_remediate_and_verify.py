@@ -316,7 +316,7 @@ def run_llm_remediation_verify(
                 r_path, s_content, f_findings, provider, credential, candidate_models
             )
 
-        with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, len(file_jobs))) as pool:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(2, len(file_jobs))) as pool:
             for r_path, res in pool.map(_patch_one, file_jobs):
                 patch_results[r_path] = res
 

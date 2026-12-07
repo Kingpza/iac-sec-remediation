@@ -28,7 +28,7 @@ else
   echo "[]" > reports/raw/gitleaks_before.json
 fi
 
-python3 scripts/pipeline.py   --mode scan   --repo-id "LAB_VULN_01"   --source-dir "$VULN_DIR"   --strip-before-prefix "$VULN_DIR"   --checkov-before reports/raw/checkov_before.json   --gitleaks-before reports/raw/gitleaks_before.json   --llm-provider "$LLM_PROVIDER"   --llm-model "$LLM_MODEL"   --max-llm-calls 12   --out-json reports/repos/LAB_VULN_01.json   --out-md reports/SUMMARY_REPORT.md
+python3 scripts/pipeline.py   --mode scan   --repo-id "LAB_VULN_01"   --source-dir "$VULN_DIR"   --strip-before-prefix "$VULN_DIR"   --checkov-before reports/raw/checkov_before.json   --gitleaks-before reports/raw/gitleaks_before.json   --llm-provider "$LLM_PROVIDER"   --llm-model "$LLM_MODEL"   --max-llm-calls 8   --out-json reports/repos/LAB_VULN_01.json   --out-md reports/SUMMARY_REPORT.md
 
 echo ""
 echo "=== [2/4] Doi chieu kiem chung voi ban tham chieu da gia co ($SEC_DIR) ==="

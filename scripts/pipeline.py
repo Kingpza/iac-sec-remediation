@@ -496,12 +496,11 @@ def normalize_findings(
 
 
 GEMINI_MODELS = [
-    "gemini-2.5-flash-lite",
     "gemini-3.5-flash-lite",
+    "gemini-2.5-flash-lite",
     "gemini-2.5-flash",
     "gemini-3-flash",
     "gemini-2.0-flash",
-    "gemini-flash-latest",
 ]
 
 _ACTIVE_LLM_INFO: Dict[str, str] = {"provider": "", "model": ""}
@@ -582,18 +581,15 @@ def call_gemini_native_chat(
             gem_role = "model" if role == "assistant" else "user"
             contents.append({"role": gem_role, "parts": [{"text": content}]})
 
-    if _ACTIVE_GEMINI_BASE_URL:
+    if clean_tok.startswith("AQ."):
+        base_urls = ["https://aiplatform.googleapis.com/v1/publishers/google/models"]
+    elif _ACTIVE_GEMINI_BASE_URL:
         other = (
             "https://generativelanguage.googleapis.com/v1beta/models"
             if "aiplatform" in _ACTIVE_GEMINI_BASE_URL
             else "https://aiplatform.googleapis.com/v1/publishers/google/models"
         )
         base_urls = [_ACTIVE_GEMINI_BASE_URL, other]
-    elif clean_tok.startswith("AQ."):
-        base_urls = [
-            "https://aiplatform.googleapis.com/v1/publishers/google/models",
-            "https://generativelanguage.googleapis.com/v1beta/models",
-        ]
     else:
         base_urls = [
             "https://generativelanguage.googleapis.com/v1beta/models",
@@ -612,7 +608,7 @@ def call_gemini_native_chat(
             clean_model = model_name.split("/", 1)[-1] if model_name.startswith("models/") else model_name
             url = f"{base_url}/{clean_model}:generateContent"
             use_resp_fmt = response_format is not None and response_format.get("type") == "json_object"
-            for attempt in range(2):
+            for attempt in range(3):
                 gen_cfg: Dict[str, Any] = {"temperature": temperature}
                 if use_resp_fmt:
                     gen_cfg["responseMimeType"] = "application/json"
@@ -670,8 +666,8 @@ def call_gemini_native_chat(
                         continue
                     if exc.code == 404:
                         break
-                    if exc.code in (429, 500, 502, 503) and attempt == 0:
-                        time.sleep(3)
+                    if exc.code in (429, 500, 502, 503) and attempt < 2:
+                        time.sleep(3 * (attempt + 1))
                         continue
                     break
                 except Exception as exc:
@@ -1487,7 +1483,7 @@ def main() -> None:
                 )
                 return ck, res
 
-            with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, len(unique_items))) as pool:
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(2, len(unique_items))) as pool:
                 for ck, res in pool.map(_run_one, unique_items):
                     cache[ck] = res
             if llm_budget is not None:

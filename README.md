@@ -59,8 +59,7 @@ iac-sec-remediation/
 │   ├── demo_codespaces.sh              # Chạy trọn gói demo 4 bước trên Codespaces / Linux
 │   ├── demo_windows.bat                # Chạy trọn gói demo 4 bước trên Windows
 │   ├── aggregate_reports.sh            # Tổng hợp thống kê đa đồ án (Linux/Codespaces)
-│   ├── aggregate_reports.bat           # Tổng hợp thống kê đa đồ án (Windows)
-│   └── run_prowler_cloud_audit.bat     # Script Windows chạy Prowler audit AWS Sandbox
+│   └── aggregate_reports.bat           # Tổng hợp thống kê đa đồ án (Windows)
 ├── scan_folder.sh                      # Quét nhanh một thư mục đồ án (Linux/Codespaces)
 ├── scan_folder.bat                     # Quét nhanh một thư mục đồ án (Windows)
 ├── .gitleaks.toml

@@ -28,14 +28,6 @@ if not "%GEMINI_API_KEY%"=="" (
     echo  - LLM Key   : GEMINI_API_KEY ^(Google Gemini API - %LLM_MODEL%^)
 ) else if not "%GOOGLE_API_KEY%"=="" (
     echo  - LLM Key   : GOOGLE_API_KEY ^(Google Gemini API - %LLM_MODEL%^)
-) else if not "%GROQ_API_KEY%"=="" (
-    echo  - LLM Key   : GROQ_API_KEY ^(Groq API - %LLM_MODEL%^)
-) else if not "%OPENROUTER_API_KEY%"=="" (
-    echo  - LLM Key   : OPENROUTER_API_KEY ^(OpenRouter API - %LLM_MODEL%^)
-) else if not "%OPENAI_API_KEY%"=="" (
-    echo  - LLM Key   : OPENAI_API_KEY ^(OpenAI API - %LLM_MODEL%^)
-) else if not "%GH_MODELS_TOKEN%"=="" (
-    echo  - LLM Key   : GH_MODELS_TOKEN ^(Luu y: GitHub Models da ngung; nen dung GEMINI_API_KEY hoac GROQ_API_KEY^)
 ) else (
     echo  - LLM Key   : CHUA THIET LAP ^(chay che do quet tinh; dat $env:GEMINI_API_KEY=... de goi AI^)
 )
@@ -77,7 +69,7 @@ echo === [4/4] Tong hop thong ke nhieu do an ===
 echo.
 echo ===================================================================
 echo  [HOAN TAT DEMO] Mo cac bao cao sau trong VS Code:
-echo    1. reports\SUMMARY_REPORT.md           ^(Quet tinh + Goi y GitHub Models^)
+echo    1. reports\SUMMARY_REPORT.md           ^(Quet tinh + Goi y Gemini API^)
 echo    2. reports\LAB_VERIFY_REPORT.md        ^(Doi chieu Vulnerable vs Secure^)
 echo    3. reports\LLM_VERIFICATION_REPORT.md  ^(LLM tu va ban sao ^& Ty le vuot quet lai^)
 echo    4. reports\AGGREGATE_SUMMARY.md        ^(Bang tong hop thong ke^)

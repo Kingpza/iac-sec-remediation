@@ -24,7 +24,7 @@ Bộ lab đi kèm đề tài *"Quét lỗi cấu hình bảo mật trong mã h�
    ```bash
    bash scan_folder.sh labs/student-demo-vulnerable LAB_VULN_01 auto
    ```
-   Mở `reports/SUMMARY_REPORT.md` để phân tích phân bố 4 nhóm lỗi và đọc gợi ý do GitHub Models API đề xuất.
+   Mở `reports/SUMMARY_REPORT.md` để phân tích phân bố 4 nhóm lỗi và đọc gợi ý do Gemini API đề xuất.
 2. **Bước 2 — Chạy tự động vá bản sao cô lập & kiểm chứng quét lại:**
    ```bash
    python3 scripts/llm_remediate_and_verify.py      --source labs/student-demo-vulnerable      --out-workspace reports/llm_patched_preview      --repo-id LAB_LLM_AUTO      --llm-provider github

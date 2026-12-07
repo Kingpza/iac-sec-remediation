@@ -6,7 +6,7 @@ Hệ thống tự động hóa quy trình kiểm tra bảo mật mã hạ tầng
 Thu nhận có đồng ý ─► Ẩn danh & Làm sạch bí mật ─► Quét tĩnh (Checkov + Gitleaks)
         │                                                       │
         ▼                                                       ▼
-Tổng hợp thống kê ◄─ Quét lại kiểm chứng (Verify) ◄─ Sinh gợi ý sửa (GitHub Models API)
+Tổng hợp thống kê ◄─ Quét lại kiểm chứng (Verify) ◄─ Sinh gợi ý sửa (Gemini API)
 ```
 
 ---
@@ -26,13 +26,13 @@ Tổng hợp thống kê ◄─ Quét lại kiểm chứng (Verify) ◄─ Sinh 
 - **Ẩn danh hóa & Bảo vệ dữ liệu nhạy cảm:**
   - Chỉ xử lý đồ án có xác nhận đồng ý trong `consent_manifest.csv`.
   - Loại bỏ `.git`, `.env*`, `*.pem`/`*.key` và thay thế bí mật/đường dẫn cá nhân thành `<REDACTED_...>` trước khi gửi tới API mô hình ngôn ngữ lớn.
-- **Sinh gợi ý bằng GitHub Models API:**
-  - Mặc định dùng **GitHub Models API** (`https://models.github.ai/inference/chat/completions`) với chuỗi model dự phòng `openai/gpt-4o-mini` → `openai/gpt-4.1-mini` → `meta/meta-llama-3.3-70b-instruct` → `openai/gpt-4o`.
+- **Sinh gợi ý bằng Gemini API (`GEMINI_API_KEY`):**
+  - Mặc định dùng **Gemini API** với chuỗi model dự phòng `gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemini-3-flash` → `gemini-2.0-flash` → `gemini-flash-latest`.
   - Kiểm tra hợp lệ cú pháp (`JSON`, `YAML`, `Dockerfile`, `Terraform`, `Python`) trước khi áp dụng bản vá lên **bản sao cô lập**; nếu bản vá lỗi cú pháp hoặc xóa tài nguyên sẽ tự hoàn tác và ghi nhận `NOT_APPLIED`.
-  - Hỗ trợ chế độ không dùng AI (`--llm-provider none`) để luôn chạy quét tĩnh ổn định kể cả khi không có token.
+  - Hỗ trợ chế độ không dùng AI (`--llm-provider none`) để luôn chạy quét tĩnh ổn định kể cả khi không có API key.
 - **Sẵn sàng cho GitHub Codespaces & GitHub Actions:**
   - Mở repository bằng **GitHub Codespaces** là có sẵn Python 3.11, Checkov, PyYAML và Gitleaks.
-  - Workflow GitHub Actions khai báo `permissions: models: read` để dùng trực tiếp `GITHUB_TOKEN` sẵn có.
+  - Workflow GitHub Actions hỗ trợ dùng secret `GEMINI_API_KEY` trong Repository Secrets.
 
 ---
 
@@ -47,13 +47,13 @@ iac-sec-remediation/
 │   ├── actions/iac-sec-scan/
 │   │   └── action.yml                  # Composite GitHub Action tái sử dụng cho kho đồ án
 │   └── workflows/
-│       └── iac-security-scan.yml       # Workflow CI gọi GitHub Models API bằng GITHUB_TOKEN
+│       └── iac-security-scan.yml       # Workflow CI quét IaC và gọi Gemini API bằng GEMINI_API_KEY
 ├── labs/
 │   ├── LAB_GUIDE.md                    # Hướng dẫn thực hành bộ lab 4 bước
 │   ├── student-demo-vulnerable/        # Dự án mẫu chứa lỗi cấu hình cố ý (Terraform, K8s, Docker, Node.js)
 │   └── student-demo-secure/            # Dự án mẫu tham chiếu đã gia cố bảo toàn đầy đủ tài nguyên
 ├── scripts/
-│   ├── pipeline.py                     # Lõi chuẩn hóa, ẩn danh, gọi GitHub Models API, verify & aggregate
+│   ├── pipeline.py                     # Lõi chuẩn hóa, ẩn danh, gọi Gemini API, verify & aggregate
 │   ├── llm_remediate_and_verify.py     # Tự vá bản sao cô lập bằng LLM, kiểm cú pháp & quét lại kiểm chứng
 │   ├── prepare_student_repos.py        # Kiểm tra consent_manifest.csv, ẩn danh & quét hàng loạt đồ án
 │   ├── demo_codespaces.sh              # Chạy trọn gói demo 4 bước trên Codespaces / Linux
@@ -74,24 +74,24 @@ iac-sec-remediation/
 
 1. Tạo repository trên GitHub (khuyến nghị **Public**) và đẩy toàn bộ thư mục `iac-sec-remediation` lên nhánh `main`.
 2. Nhấn **Code → Codespaces → Create codespace on main**; chờ 1–2 phút để `.devcontainer/setup.sh` cài đặt tự động **Checkov** và **Gitleaks**.
-3. Tạo một **Fine-grained Personal Access Token** miễn phí tại **GitHub Settings → Developer settings → Personal access tokens → Fine-grained tokens**, bật quyền **Account permissions → Models: Read-only**, sau đó chạy trong terminal Codespaces:
+3. Tạo API key miễn phí tại **Google AI Studio** (`https://aistudio.google.com/apikey`), sau đó chạy trong terminal Codespaces:
    ```bash
-   export GH_MODELS_TOKEN="github_pat_CUA_BAN"
+   export GEMINI_API_KEY="KEY_CUA_BAN"
    bash scripts/demo_codespaces.sh
    ```
 4. Mở các báo cáo đầu ra bằng phím tắt `Ctrl + Shift + V` (Markdown Preview) khi trình bày:
-   - `reports/SUMMARY_REPORT.md` — Quét tĩnh & gợi ý khắc phục từ GitHub Models API
+   - `reports/SUMMARY_REPORT.md` — Quét tĩnh & gợi ý khắc phục từ Gemini API
    - `reports/LAB_VERIFY_REPORT.md` — Đối chiếu `student-demo-vulnerable` và `student-demo-secure`
    - `reports/LLM_VERIFICATION_REPORT.md` — LLM tự vá bản sao cô lập & đo tỷ lệ vượt quét lại
    - `reports/AGGREGATE_SUMMARY.md` — Bảng tổng hợp thống kê đa đồ án
 
 ---
 
-## Cách 2: Chạy Tự Động Trên GitHub Actions (Không Cần Tạo Token)
+## Cách 2: Chạy Tự Động Trên GitHub Actions
 
-Workflow `.github/workflows/iac-security-scan.yml` đã bật sẵn `permissions: models: read`, cho phép GitHub Actions dùng trực tiếp `GITHUB_TOKEN` gọi GitHub Models API miễn phí:
+Thêm secret `GEMINI_API_KEY` vào **Settings → Secrets and variables → Actions** (nếu muốn bật AI; nếu không có vẫn chạy quét tĩnh):
 - Vào tab **Actions → Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục → Run workflow**.
-- Chọn `target_dir` (mặc định `labs/student-demo-vulnerable`), `after_dir` (mặc định `labs/student-demo-secure`), `llm_provider: github`, `llm_model: openai/gpt-4o-mini` và nhấn **Run workflow**.
+- Chọn `target_dir` (mặc định `labs/student-demo-vulnerable`), `after_dir` (mặc định `labs/student-demo-secure`), `llm_provider: auto`, `llm_model: gemini-2.5-flash` và nhấn **Run workflow**.
 - Xem báo cáo trực tiếp tại mục **Summary** hoặc tải bộ báo cáo tại **Artifacts**.
 
 ---
@@ -101,10 +101,10 @@ Workflow `.github/workflows/iac-security-scan.yml` đã bật sẵn `permissions
 ```powershell
 pip install checkov pyyaml
 winget install Gitleaks.Gitleaks
-$env:GH_MODELS_TOKEN="github_pat_CUA_BAN"
+$env:GEMINI_API_KEY="KEY_CUA_BAN"
 
 .\scan_folder.bat "labs\student-demo-vulnerable" LAB_VULN_01
-python scripts\llm_remediate_and_verify.py --source "labs\student-demo-vulnerable" --repo-id LAB_LLM_AUTO --llm-provider github
+python scripts\llm_remediate_and_verify.py --source "labs\student-demo-vulnerable" --repo-id LAB_LLM_AUTO --llm-provider gemini
 # Hoặc chạy trọn gói 4 bước giống Codespaces:
 .\scripts\demo_windows.bat
 ```

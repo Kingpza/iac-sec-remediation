@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [ $# -lt 1 ]; then
-  echo "Cach dung: bash scan_folder.sh <duong_dan_thu_muc> [MA_DO_AN] [auto|gemini|groq|openrouter|openai|none]"
+  echo "Cach dung: bash scan_folder.sh <duong_dan_thu_muc> [MA_DO_AN] [auto|gemini|none]"
   exit 1
 fi
 

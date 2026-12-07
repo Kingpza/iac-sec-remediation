@@ -1,5 +1,5 @@
 name: "Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục"
-description: "Quét lỗi cấu hình bảo mật IaC (Checkov + Gitleaks + ExtendedAppScanner), ẩn danh bí mật, sinh gợi ý khắc phục bằng GitHub Models API và đối chiếu tỷ lệ vượt quét lại."
+description: "Quét lỗi cấu hình bảo mật IaC (Checkov + Gitleaks + ExtendedAppScanner), ẩn danh bí mật, sinh gợi ý khắc phục bằng Gemini API và đối chiếu tỷ lệ vượt quét lại."
 
 inputs:
   target_dir:
@@ -15,17 +15,17 @@ inputs:
     required: false
     default: "STUDENT_REPO"
   llm_provider:
-    description: "Nhà cung cấp LLM: auto, github (GitHub Models API) hoặc none"
+    description: "Nhà cung cấp LLM: auto, gemini hoặc none"
     required: false
     default: "auto"
   llm_model:
-    description: "Tên mô hình cụ thể (ví dụ: openai/gpt-4o-mini, meta/meta-llama-3.3-70b-instruct)"
+    description: "Tên mô hình Gemini (ví dụ: gemini-2.5-flash)"
     required: false
-    default: "openai/gpt-4o-mini"
-  github_token:
-    description: "GitHub Token có quyền models: read để gọi GitHub Models API (mặc định dùng github.token)"
+    default: "gemini-2.5-flash"
+  gemini_api_key:
+    description: "Gemini API Key (GEMINI_API_KEY) để sinh gợi ý khắc phục"
     required: false
-    default: ${{ github.token }}
+    default: ""
   gitleaks_config:
     description: "Đường dẫn tệp cấu hình .gitleaks.toml tùy chọn"
     required: false
@@ -99,7 +99,7 @@ runs:
       id: run-pipeline
       shell: bash
       env:
-        GITHUB_TOKEN: ${{ inputs.github_token }}
+        GEMINI_API_KEY: ${{ inputs.gemini_api_key }}
       run: |
         EXTRA_ARGS=()
         if [ -n "${{ inputs.after_dir }}" ]; then

@@ -4,7 +4,7 @@ End-to-end LLM Remediation & Re-scan Verification Harness.
 
 1. Scans a source directory with Checkov (+ Gitleaks if installed) + ExtendedAppScanner.
 2. Copies the project to an isolated output workspace.
-3. Redacts secrets and calls GitHub Models API per affected file
+3. Redacts secrets and calls Gemini API per affected file
    to generate patched IaC / app config files.
 4. Validates syntax of each patched file before applying it (marking invalid patches
    as NOT_APPLIED instead of letting Checkov skip malformed files).
@@ -160,7 +160,7 @@ def request_llm_file_patch(
     credential: str,
     candidate_models: List[str],
 ) -> Tuple[str, str, Optional[str], Optional[str]]:
-    """Call GitHub Models API to patch all findings in one file."""
+    """Call Gemini API to patch all findings in one file."""
     rules_list = "\n".join(
         f"- {f['rule_id']} (line {f['line_start']}): {f.get('rule_name', '')}"
         for f in file_findings
@@ -191,8 +191,7 @@ def request_llm_file_patch(
         },
         {"role": "user", "content": prompt},
     ]
-    raw_text, used_model, status, err_msg = pipeline.call_openai_compatible_chat(
-        provider=provider,
+    raw_text, used_model, status, err_msg = pipeline.call_gemini_native_chat(
         token=credential,
         messages=messages,
         candidate_models=candidate_models,
@@ -248,12 +247,11 @@ def run_llm_remediation_verify(
     effective_provider = "none" if dry_run else llm_provider
     provider, credential = pipeline.resolve_llm_provider(effective_provider)
     candidate_models: List[str] = []
-    if credential and provider != "none":
-        candidate_models = pipeline.get_candidate_models_for_provider(provider, model_name)
-        label = (pipeline.LLM_PROVIDER_CONFIG.get(provider) or {}).get("label", provider)
-        print(f"[THONG BAO] Su dung {label} | Thu tu model: {', '.join(candidate_models[:4])}")
+    if credential and provider == "gemini":
+        candidate_models = pipeline.get_gemini_candidate_models(model_name)
+        print(f"[THONG BAO] Su dung Gemini API | Thu tu model: {', '.join(candidate_models[:5])}")
     else:
-        print("[THONG BAO] Chua co API key LLM (GEMINI_API_KEY / GROQ_API_KEY / OPENAI_API_KEY) hoac dang --dry-run; bo qua buoc goi LLM.")
+        print("[THONG BAO] Chua co GEMINI_API_KEY (hoac dang --dry-run); bo qua buoc goi LLM.")
 
     by_file: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for f in before_findings:
@@ -273,7 +271,7 @@ def run_llm_remediation_verify(
 
         if not credential or provider == "none":
             status = "SKIPPED_NO_API_KEY"
-            summary = "Chưa thiết lập GH_MODELS_TOKEN / GITHUB_TOKEN (hoặc đang chạy --dry-run)."
+            summary = "Chưa thiết lập GEMINI_API_KEY (hoặc đang chạy --dry-run)."
             patched_content = None
             used_model = None
         else:
@@ -336,9 +334,8 @@ def run_llm_remediation_verify(
     )
     if not dry_run and credential and provider != "none":
         chosen_model = active_model_used or (candidate_models[0] if candidate_models else model_name)
-        label = (pipeline.LLM_PROVIDER_CONFIG.get(provider) or {}).get("label", provider)
-        metrics["tool_metadata"]["llm_provider"] = provider
-        metrics["tool_metadata"]["llm_model"] = f"{label} ({chosen_model})"
+        metrics["tool_metadata"]["llm_provider"] = "gemini"
+        metrics["tool_metadata"]["llm_model"] = f"Gemini API ({chosen_model})"
     metrics["scan_scope"] = pipeline.summarize_scan_scope(
         before_ckv,
         source_dir=source_dir,
@@ -362,14 +359,14 @@ def main() -> None:
     parser.add_argument("--out-md", default="reports/LLM_VERIFICATION_REPORT.md")
     parser.add_argument(
         "--llm-provider",
-        choices=["auto", "gemini", "groq", "openrouter", "openai", "github", "none"],
+        choices=["auto", "gemini", "none"],
         default="auto",
-        help="LLM provider: auto / gemini / groq / openrouter / openai / github or none",
+        help="LLM provider: auto / gemini or none",
     )
     parser.add_argument(
         "--model",
-        default=os.getenv("LLM_MODEL") or os.getenv("GEMINI_MODEL") or os.getenv("GITHUB_MODELS_MODEL") or "auto",
-        help="Model name (e.g., gemini-2.5-flash, llama-3.3-70b-versatile, gpt-4o-mini) or 'auto'",
+        default=os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "auto",
+        help="Gemini model name (e.g., gemini-2.5-flash) or 'auto'",
     )
     parser.add_argument("--dry-run", action="store_true", help="Skip live LLM API call")
     args = parser.parse_args()

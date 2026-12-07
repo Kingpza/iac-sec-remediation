@@ -13,14 +13,6 @@ echo " DEMO ĐỀ TÀI: Quét lỗi cấu hình bảo mật trong mã hạ tần
 echo "==================================================================="
 if [ -n "${GEMINI_API_KEY:-}" ] || [ -n "${GOOGLE_API_KEY:-}" ]; then
   echo " - LLM Key   : GEMINI_API_KEY (Google Gemini API - model: $LLM_MODEL)"
-elif [ -n "${GROQ_API_KEY:-}" ]; then
-  echo " - LLM Key   : GROQ_API_KEY (Groq API - model: $LLM_MODEL)"
-elif [ -n "${OPENROUTER_API_KEY:-}" ]; then
-  echo " - LLM Key   : OPENROUTER_API_KEY (OpenRouter API - model: $LLM_MODEL)"
-elif [ -n "${OPENAI_API_KEY:-}" ]; then
-  echo " - LLM Key   : OPENAI_API_KEY (OpenAI API - model: $LLM_MODEL)"
-elif [ -n "${GH_MODELS_TOKEN:-}" ]; then
-  echo " - LLM Key   : GH_MODELS_TOKEN (Luu y: GitHub Models da ngung tu 30/07/2026; nen dung GEMINI_API_KEY hoac GROQ_API_KEY)"
 else
   echo " - LLM Key   : CHUA THIET LAP (chay che do quet tinh; dat export GEMINI_API_KEY=... de goi AI)"
 fi
@@ -58,7 +50,7 @@ python3 scripts/pipeline.py   --mode aggregate   --aggregate-dir reports/repos  
 echo ""
 echo "==================================================================="
 echo " [HOAN TAT DEMO] Mo cac bao cao sau bang Markdown Preview (Ctrl+Shift+V):"
-echo "   1. reports/SUMMARY_REPORT.md           (Quet tinh + Goi y GitHub Models)"
+echo "   1. reports/SUMMARY_REPORT.md           (Quet tinh + Goi y Gemini API)"
 echo "   2. reports/LAB_VERIFY_REPORT.md        (Doi chieu Vulnerable vs Secure)"
 echo "   3. reports/LLM_VERIFICATION_REPORT.md  (LLM tu va ban sao & Ty le vuot quet lai)"
 echo "   4. reports/AGGREGATE_SUMMARY.md        (Bang tong hop thong ke)"

@@ -4,7 +4,7 @@ IaC Security Scanning, Sanitization, Remediation & Verification Pipeline.
 
 Supports:
 1. `scan` mode: Scan a single repository/folder (Checkov + Gitleaks), redact secrets,
-   classify findings, generate remediation suggestions via GitHub Models API,
+   classify findings, generate remediation suggestions via Gemini API,
    and produce statistical tables without fabricating re-scan pass rates.
 2. `verify` mode: Compare before/after scans to compute accurate overall and per-category
    re-scan pass rates.
@@ -494,59 +494,13 @@ def normalize_findings(
     return normalized
 
 
-GITHUB_MODELS_ENDPOINT = "https://models.github.ai/inference/chat/completions"
-
-LLM_PROVIDER_CONFIG: Dict[str, Dict[str, Any]] = {
-    "gemini": {
-        "label": "Gemini API",
-        "endpoint": "https://generativelanguage.googleapis.com/v1beta/models",
-        "env_vars": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
-        "model_env_vars": ("GEMINI_MODEL", "LLM_MODEL"),
-        "models": [
-            "gemini-2.5-flash",
-            "gemini-2.5-flash-lite",
-            "gemini-3-flash",
-            "gemini-2.0-flash",
-            "gemini-flash-latest",
-        ],
-    },
-    "groq": {
-        "label": "Groq API",
-        "endpoint": "https://api.groq.com/openai/v1/chat/completions",
-        "env_vars": ("GROQ_API_KEY",),
-        "model_env_vars": ("GROQ_MODEL", "LLM_MODEL"),
-        "models": ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
-    },
-    "openrouter": {
-        "label": "OpenRouter API",
-        "endpoint": "https://openrouter.ai/api/v1/chat/completions",
-        "env_vars": ("OPENROUTER_API_KEY",),
-        "model_env_vars": ("OPENROUTER_MODEL", "LLM_MODEL"),
-        "models": ["openai/gpt-4o-mini", "google/gemini-2.0-flash-001", "meta-llama/llama-3.3-70b-instruct:free"],
-    },
-    "openai": {
-        "label": "OpenAI API",
-        "endpoint": "https://api.openai.com/v1/chat/completions",
-        "env_vars": ("OPENAI_API_KEY", "LLM_API_KEY"),
-        "model_env_vars": ("OPENAI_MODEL", "LLM_MODEL"),
-        "models": ["gpt-4o-mini", "gpt-4o"],
-    },
-    "github": {
-        "label": "GitHub Models API",
-        "endpoint": GITHUB_MODELS_ENDPOINT,
-        "env_vars": ("GH_MODELS_TOKEN", "GITHUB_TOKEN"),
-        "model_env_vars": ("GITHUB_MODELS_MODEL", "LLM_MODEL"),
-        "models": [
-            "openai/gpt-4o-mini",
-            "openai/gpt-4.1-mini",
-            "meta/meta-llama-3.3-70b-instruct",
-            "openai/gpt-4o",
-        ],
-    },
-}
-
-PROVIDER_PRIORITY = ["gemini", "groq", "openrouter", "openai", "github"]
-FALLBACK_GITHUB_MODELS = LLM_PROVIDER_CONFIG["github"]["models"]
+GEMINI_MODELS = [
+    "gemini-2.5-flash",
+    "gemini-2.5-flash-lite",
+    "gemini-3-flash",
+    "gemini-2.0-flash",
+    "gemini-flash-latest",
+]
 
 _ACTIVE_LLM_INFO: Dict[str, str] = {"provider": "", "model": ""}
 
@@ -558,84 +512,45 @@ def _clean_secret_env(val: Optional[str]) -> Optional[str]:
     return cleaned or None
 
 
-def get_github_models_token() -> Optional[str]:
-    """Return GH_MODELS_TOKEN (preferred in Codespaces) or GITHUB_TOKEN (Actions)."""
-    return _clean_secret_env(os.getenv("GH_MODELS_TOKEN")) or _clean_secret_env(os.getenv("GITHUB_TOKEN"))
-
-
-def _get_provider_token(prov: str) -> Optional[str]:
-    cfg = LLM_PROVIDER_CONFIG.get(prov)
-    if not cfg:
-        return None
-    for env_name in cfg["env_vars"]:
-        tok = _clean_secret_env(os.getenv(env_name))
-        if tok:
-            return tok
-    return None
+def get_gemini_api_key() -> Optional[str]:
+    """Return GEMINI_API_KEY (preferred) or GOOGLE_API_KEY."""
+    return _clean_secret_env(os.getenv("GEMINI_API_KEY")) or _clean_secret_env(os.getenv("GOOGLE_API_KEY"))
 
 
 def resolve_llm_provider(llm_provider: str = "auto") -> Tuple[str, Optional[str]]:
-    """Resolve active LLM provider and credential across supported OpenAI-compatible APIs."""
+    """Resolve active LLM provider and credential (Gemini API)."""
     prov = (llm_provider or "auto").strip().lower()
     if prov == "none":
         return "none", None
-    if prov != "auto":
-        tok = _get_provider_token(prov)
-        return (prov, tok) if tok else ("none", None)
-    for candidate in PROVIDER_PRIORITY:
-        tok = _get_provider_token(candidate)
-        if tok:
-            return candidate, tok
+    if prov in ("auto", "gemini"):
+        key = get_gemini_api_key()
+        if key:
+            return "gemini", key
     return "none", None
 
 
-def get_candidate_models_for_provider(provider: str, preferred_model: Optional[str] = None) -> List[str]:
-    cfg = LLM_PROVIDER_CONFIG.get(provider) or LLM_PROVIDER_CONFIG["github"]
-    pref = (preferred_model or "").strip()
-    if not pref or pref.lower() == "auto":
-        for env_name in cfg["model_env_vars"]:
-            val = (os.getenv(env_name) or "").strip()
-            if val and val.lower() != "auto":
-                pref = val
-                break
+def get_gemini_candidate_models(preferred_model: Optional[str] = None) -> List[str]:
+    pref = (preferred_model or os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "").strip()
     ordered: List[str] = []
     if pref and pref.lower() != "auto":
         ordered.append(pref)
-    for m in cfg["models"]:
+    for m in GEMINI_MODELS:
         if m not in ordered:
             ordered.append(m)
     return ordered
 
 
-def get_github_candidate_models(preferred_model: Optional[str] = None) -> List[str]:
-    return get_candidate_models_for_provider("github", preferred_model)
-
-
-def get_provider_endpoint(provider: str) -> str:
-    if provider == "openai":
-        custom = (os.getenv("LLM_BASE_URL") or os.getenv("OPENAI_BASE_URL") or "").strip().rstrip("/")
-        if custom:
-            return custom if custom.endswith("/chat/completions") else f"{custom}/chat/completions"
-    cfg = LLM_PROVIDER_CONFIG.get(provider) or LLM_PROVIDER_CONFIG["github"]
-    return cfg["endpoint"]
-
-
-def translate_llm_error_vi(provider_label: str, code: Optional[int], detail: str) -> str:
-    """Translate common OpenAI-compatible HTTP errors into concise Vietnamese."""
+def translate_gemini_error_vi(code: Optional[int], detail: str) -> str:
+    """Translate common Gemini API HTTP errors into concise Vietnamese."""
     if code in (401, 403):
-        return f"API key của {provider_label} chưa hợp lệ hoặc thiếu quyền (HTTP {code})."
+        return f"GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP {code})."
     if code == 429:
-        return f"Vượt giới hạn lượt gọi {provider_label} (HTTP 429), vui lòng chờ một lát."
+        return "Vượt giới hạn lượt gọi Gemini API (HTTP 429), vui lòng chờ một lát."
     if code == 404:
-        return f"Không tìm thấy mô hình trên {provider_label} (HTTP 404): {detail}" if detail else f"Không tìm thấy mô hình trên {provider_label} (HTTP 404)."
+        return f"Không tìm thấy mô hình trên Gemini API (HTTP 404): {detail}" if detail else "Không tìm thấy mô hình trên Gemini API (HTTP 404)."
     if code in (500, 502, 503):
-        return f"Máy chủ {provider_label} đang bận tạm thời (HTTP {code}), vui lòng thử lại sau."
-    return f"Lỗi kết nối {provider_label} (HTTP {code}): {detail}" if code else f"Lỗi kết nối {provider_label}: {detail}"
-
-
-def translate_github_models_error_vi(code: Optional[int], detail: str) -> str:
-    """Translate common GitHub Models HTTP errors into concise Vietnamese."""
-    return translate_llm_error_vi("GitHub Models API", code, detail)
+        return f"Máy chủ Gemini API đang bận tạm thời (HTTP {code}), vui lòng thử lại sau."
+    return f"Lỗi kết nối Gemini API (HTTP {code}): {detail}" if code else f"Lỗi kết nối Gemini API: {detail}"
 
 
 def call_gemini_native_chat(
@@ -648,7 +563,7 @@ def call_gemini_native_chat(
 ) -> Tuple[Optional[str], Optional[str], str, str]:
     """Call Google Gemini / Vertex AI Express Mode native generateContent REST API."""
     clean_tok = _clean_secret_env(token) or ""
-    models = list(candidate_models or get_candidate_models_for_provider("gemini"))[:5]
+    models = list(candidate_models or get_gemini_candidate_models())[:5]
     last_status = "LLM_API_ERROR"
     last_msg = "Không thể kết nối Gemini API."
 
@@ -735,7 +650,7 @@ def call_gemini_native_chat(
                     except Exception:
                         detail = str(exc)
                     last_status = f"LLM_API_ERROR (HTTP {exc.code})"
-                    last_msg = f"[{clean_model}] {translate_llm_error_vi('Gemini API', exc.code, detail)}"
+                    last_msg = f"[{clean_model}] {translate_gemini_error_vi(exc.code, detail)}"
                     if exc.code in (401, 403):
                         break
                     if exc.code in (400, 422) and use_resp_fmt and attempt == 0:
@@ -749,7 +664,7 @@ def call_gemini_native_chat(
                     break
                 except Exception as exc:
                     last_status = "LLM_API_ERROR"
-                    last_msg = f"[{clean_model}] {translate_llm_error_vi('Gemini API', None, str(exc))}"
+                    last_msg = f"[{clean_model}] {translate_gemini_error_vi(None, str(exc))}"
                     if "timed out" in str(exc).lower() and attempt == 0:
                         time.sleep(2)
                         continue
@@ -758,152 +673,7 @@ def call_gemini_native_chat(
     return None, None, last_status, last_msg
 
 
-def call_openai_compatible_chat(
-    provider: str,
-    token: str,
-    messages: List[Dict[str, str]],
-    candidate_models: Optional[List[str]] = None,
-    response_format: Optional[Dict[str, Any]] = None,
-    temperature: float = 0.2,
-    timeout_sec: int = 90,
-) -> Tuple[Optional[str], Optional[str], str, str]:
-    """Call an OpenAI-compatible Chat Completions endpoint with retry & model failover."""
-    if provider == "gemini":
-        return call_gemini_native_chat(
-            token=token,
-            messages=messages,
-            candidate_models=candidate_models,
-            response_format=response_format,
-            temperature=temperature,
-            timeout_sec=timeout_sec,
-        )
-    cfg = LLM_PROVIDER_CONFIG.get(provider) or LLM_PROVIDER_CONFIG["github"]
-    provider_label = cfg["label"]
-    endpoint = get_provider_endpoint(provider)
-    clean_tok = _clean_secret_env(token) or ""
-    models = list(candidate_models or get_candidate_models_for_provider(provider))[:4]
-    last_status = "LLM_API_ERROR"
-    last_msg = f"Không thể kết nối {provider_label}."
-
-    headers = {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "User-Agent": "iac-sec-remediation/1.0",
-        "Authorization": f"Bearer {clean_tok}",
-    }
-
-    for model_name in models:
-        use_resp_fmt = response_format is not None
-        for attempt in range(2):
-            body: Dict[str, Any] = {
-                "model": model_name,
-                "messages": messages,
-                "temperature": temperature,
-            }
-            if use_resp_fmt and response_format is not None:
-                body["response_format"] = response_format
-
-            req = urllib.request.Request(
-                endpoint,
-                data=json.dumps(body).encode("utf-8"),
-                headers=headers,
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-                    raw_body = resp.read().decode("utf-8", errors="replace").strip()
-                    if not raw_body:
-                        last_status = "LLM_PARSE_ERROR"
-                        last_msg = f"[{model_name}] {provider_label} trả về phản hồi rỗng (HTTP {getattr(resp, 'status', 200)})."
-                        if attempt == 0:
-                            time.sleep(2)
-                            continue
-                        break
-                    if provider == "github" and raw_body.upper() == "OK":
-                        last_status = "LLM_API_RETIRED"
-                        last_msg = (
-                            "GitHub Models API (models.github.ai) đã ngừng hoạt động từ 30/07/2026 (trả về 'OK'). "
-                            "Vui lòng đặt GEMINI_API_KEY (miễn phí tại aistudio.google.com/apikey), GROQ_API_KEY hoặc OPENAI_API_KEY."
-                        )
-                        return None, None, last_status, last_msg
-                    try:
-                        res_json = json.loads(raw_body)
-                    except json.JSONDecodeError:
-                        last_status = "LLM_PARSE_ERROR"
-                        snippet = raw_body[:160].replace("\n", " ")
-                        last_msg = f"[{model_name}] Phản hồi từ {provider_label} không phải JSON (HTTP {getattr(resp, 'status', 200)}): {snippet}"
-                        break
-                    choices = res_json.get("choices") or []
-                    if not choices:
-                        last_status = "LLM_PARSE_ERROR"
-                        last_msg = f"[{model_name}] Phản hồi từ {provider_label} không có trường choices."
-                        break
-                    text = (choices[0].get("message") or {}).get("content") or ""
-                    _ACTIVE_LLM_INFO["provider"] = provider
-                    _ACTIVE_LLM_INFO["model"] = model_name
-                    return text, model_name, "LLM_API_SUCCESS", ""
-            except urllib.error.HTTPError as exc:
-                detail = ""
-                try:
-                    err_body = exc.read().decode("utf-8", errors="replace")
-                    err_json = json.loads(err_body)
-                    if isinstance(err_json, list) and err_json:
-                        err_json = err_json[0]
-                    detail = (
-                        err_json.get("error", {}).get("message")
-                        if isinstance(err_json, dict) and isinstance(err_json.get("error"), dict)
-                        else (err_json.get("message") if isinstance(err_json, dict) else err_body)
-                    ) or err_body
-                except Exception:
-                    detail = str(exc)
-                last_status = f"LLM_API_ERROR (HTTP {exc.code})"
-                last_msg = f"[{model_name}] {translate_llm_error_vi(provider_label, exc.code, detail)}"
-                if exc.code in (401, 403):
-                    return None, None, last_status, last_msg
-                if exc.code in (400, 422) and use_resp_fmt and attempt == 0:
-                    use_resp_fmt = False
-                    continue
-                if exc.code == 404:
-                    break
-                if exc.code in (429, 500, 502, 503) and attempt == 0:
-                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
-                    wait_sec = 3
-                    if retry_after and str(retry_after).isdigit():
-                        wait_sec = min(max(int(retry_after), 1), 10)
-                    time.sleep(wait_sec)
-                    continue
-                break
-            except Exception as exc:
-                last_status = "LLM_API_ERROR"
-                last_msg = f"[{model_name}] {translate_llm_error_vi(provider_label, None, str(exc))}"
-                if "timed out" in str(exc).lower() and attempt == 0:
-                    time.sleep(2)
-                    continue
-                break
-
-    return None, None, last_status, last_msg
-
-
-def call_github_models_chat(
-    token: str,
-    messages: List[Dict[str, str]],
-    candidate_models: Optional[List[str]] = None,
-    response_format: Optional[Dict[str, Any]] = None,
-    temperature: float = 0.2,
-    timeout_sec: int = 90,
-) -> Tuple[Optional[str], Optional[str], str, str]:
-    """Backward-compatible wrapper for GitHub Models chat calls."""
-    return call_openai_compatible_chat(
-        "github",
-        token,
-        messages,
-        candidate_models=candidate_models,
-        response_format=response_format,
-        temperature=temperature,
-        timeout_sec=timeout_sec,
-    )
-
-
-_CACHED_MODELS_BY_PROVIDER: Dict[str, List[str]] = {}
+_CACHED_GEMINI_MODELS: List[str] = []
 
 
 def generate_remediation(
@@ -913,7 +683,7 @@ def generate_remediation(
     llm_budget: Optional[List[int]] = None,
     preferred_model: Optional[str] = None,
 ) -> Dict[str, str]:
-    """Generate remediation guidance via GitHub Models API."""
+    """Generate remediation guidance via Gemini API."""
     cache_key = (finding["rule_id"], finding["sanitized_code"])
     if cache is not None and cache_key in cache:
         cached = dict(cache[cache_key])
@@ -945,9 +715,10 @@ def generate_remediation(
     if llm_budget is not None:
         llm_budget[0] -= 1
 
-    if provider not in _CACHED_MODELS_BY_PROVIDER:
-        _CACHED_MODELS_BY_PROVIDER[provider] = get_candidate_models_for_provider(provider, preferred_model)
-    candidates = _CACHED_MODELS_BY_PROVIDER[provider]
+    global _CACHED_GEMINI_MODELS
+    if not _CACHED_GEMINI_MODELS:
+        _CACHED_GEMINI_MODELS = get_gemini_candidate_models(preferred_model)
+    candidates = _CACHED_GEMINI_MODELS
     messages = [
         {
             "role": "system",
@@ -955,8 +726,7 @@ def generate_remediation(
         },
         {"role": "user", "content": prompt},
     ]
-    text, used_model, status, err_msg = call_openai_compatible_chat(
-        provider,
+    text, used_model, status, err_msg = call_gemini_native_chat(
         credential,
         messages,
         candidate_models=candidates,
@@ -968,14 +738,14 @@ def generate_remediation(
             candidates.insert(0, used_model)
         result = {
             "status": "LLM_API_SUCCESS",
-            "provider": provider,
+            "provider": "gemini",
             "model": used_model or "",
             "suggestion": text,
         }
         if cache is not None:
             cache[cache_key] = result
         return result
-    return {"status": status, "provider": provider, "suggestion": err_msg}
+    return {"status": status, "provider": "gemini", "suggestion": err_msg}
 
 EXTENDED_SCAN_EXTS = {
     ".py", ".ipynb", ".java", ".js", ".ts", ".jsx", ".tsx",
@@ -1129,14 +899,12 @@ def collect_tool_metadata(checkov_path: Optional[str], llm_provider: str = "auto
     if provider == "none" or not credential:
         llm_desc = "Không dùng (chỉ quét tĩnh)"
     else:
-        cfg = LLM_PROVIDER_CONFIG.get(provider) or {}
-        label = cfg.get("label", provider)
         active = (
             _ACTIVE_LLM_INFO.get("model")
-            if _ACTIVE_LLM_INFO.get("provider") == provider and _ACTIVE_LLM_INFO.get("model")
-            else get_candidate_models_for_provider(provider)[0]
+            if _ACTIVE_LLM_INFO.get("provider") == "gemini" and _ACTIVE_LLM_INFO.get("model")
+            else get_gemini_candidate_models()[0]
         )
-        llm_desc = f"{label} ({active})"
+        llm_desc = f"Gemini API ({active})"
     return {
         "checkov_version": checkov_ver,
         "gitleaks_version": gitleaks_ver,
@@ -1345,15 +1113,10 @@ def _short_suggestion(text: str, max_len: int = 160) -> str:
 
 
 def _format_remediation_source(status: str, provider: str = "") -> str:
-    prov = (provider or "").lower()
     if status.startswith("LLM_API_ERROR"):
-        if prov == "github":
-            return "Lỗi gọi GitHub Models API"
-        return "Lỗi gọi LLM API"
+        return "Lỗi gọi Gemini API"
     if status == "LLM_API_SUCCESS":
-        if prov == "github":
-            return "GitHub Models AI"
-        return "LLM AI"
+        return "Gemini AI"
     mapping = {
         "NO_API_KEY": "Chưa có Token/API Key",
         "SKIPPED_NO_API_KEY": "Chưa có Token/API Key",
@@ -1639,10 +1402,10 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--strip-after-prefix", action="append", default=[])
     parser.add_argument(
         "--llm-provider",
-        choices=["auto", "gemini", "groq", "openrouter", "openai", "github", "none"],
+        choices=["auto", "gemini", "none"],
         default="auto",
     )
-    parser.add_argument("--llm-model", default="", help="Preferred model name (e.g. openai/gpt-4o-mini)")
+    parser.add_argument("--llm-model", default="", help="Preferred Gemini model name (e.g. gemini-2.5-flash)")
     parser.add_argument("--max-llm-calls", type=int, default=30)
     parser.add_argument("--out-json", default="reports/normalized_remediation_report.json")
     parser.add_argument("--out-md", default="reports/SUMMARY_REPORT.md")

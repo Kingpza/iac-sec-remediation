@@ -499,10 +499,16 @@ GITHUB_MODELS_ENDPOINT = "https://models.github.ai/inference/chat/completions"
 LLM_PROVIDER_CONFIG: Dict[str, Dict[str, Any]] = {
     "gemini": {
         "label": "Gemini API",
-        "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+        "endpoint": "https://generativelanguage.googleapis.com/v1beta/models",
         "env_vars": ("GEMINI_API_KEY", "GOOGLE_API_KEY"),
         "model_env_vars": ("GEMINI_MODEL", "LLM_MODEL"),
-        "models": ["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"],
+        "models": [
+            "gemini-2.5-flash",
+            "gemini-2.5-flash-lite",
+            "gemini-3-flash",
+            "gemini-2.0-flash",
+            "gemini-flash-latest",
+        ],
     },
     "groq": {
         "label": "Groq API",
@@ -621,7 +627,7 @@ def translate_llm_error_vi(provider_label: str, code: Optional[int], detail: str
     if code == 429:
         return f"Vượt giới hạn lượt gọi {provider_label} (HTTP 429), vui lòng chờ một lát."
     if code == 404:
-        return f"Không tìm thấy mô hình trên {provider_label} (HTTP 404)."
+        return f"Không tìm thấy mô hình trên {provider_label} (HTTP 404): {detail}" if detail else f"Không tìm thấy mô hình trên {provider_label} (HTTP 404)."
     if code in (500, 502, 503):
         return f"Máy chủ {provider_label} đang bận tạm thời (HTTP {code}), vui lòng thử lại sau."
     return f"Lỗi kết nối {provider_label} (HTTP {code}): {detail}" if code else f"Lỗi kết nối {provider_label}: {detail}"
@@ -630,6 +636,126 @@ def translate_llm_error_vi(provider_label: str, code: Optional[int], detail: str
 def translate_github_models_error_vi(code: Optional[int], detail: str) -> str:
     """Translate common GitHub Models HTTP errors into concise Vietnamese."""
     return translate_llm_error_vi("GitHub Models API", code, detail)
+
+
+def call_gemini_native_chat(
+    token: str,
+    messages: List[Dict[str, str]],
+    candidate_models: Optional[List[str]] = None,
+    response_format: Optional[Dict[str, Any]] = None,
+    temperature: float = 0.2,
+    timeout_sec: int = 90,
+) -> Tuple[Optional[str], Optional[str], str, str]:
+    """Call Google Gemini / Vertex AI Express Mode native generateContent REST API."""
+    clean_tok = _clean_secret_env(token) or ""
+    models = list(candidate_models or get_candidate_models_for_provider("gemini"))[:5]
+    last_status = "LLM_API_ERROR"
+    last_msg = "Không thể kết nối Gemini API."
+
+    system_parts: List[str] = []
+    contents: List[Dict[str, Any]] = []
+    for msg in messages:
+        role = (msg.get("role") or "user").lower()
+        content = msg.get("content") or ""
+        if role == "system":
+            system_parts.append(content)
+        else:
+            gem_role = "model" if role == "assistant" else "user"
+            contents.append({"role": gem_role, "parts": [{"text": content}]})
+
+    if clean_tok.startswith("AQ."):
+        base_urls = [
+            "https://aiplatform.googleapis.com/v1/publishers/google/models",
+            "https://generativelanguage.googleapis.com/v1beta/models",
+        ]
+    else:
+        base_urls = [
+            "https://generativelanguage.googleapis.com/v1beta/models",
+            "https://aiplatform.googleapis.com/v1/publishers/google/models",
+        ]
+
+    headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "User-Agent": "iac-sec-remediation/1.0",
+        "x-goog-api-key": clean_tok,
+    }
+
+    for base_url in base_urls:
+        for model_name in models:
+            clean_model = model_name.split("/", 1)[-1] if model_name.startswith("models/") else model_name
+            url = f"{base_url}/{clean_model}:generateContent"
+            use_resp_fmt = response_format is not None and response_format.get("type") == "json_object"
+            for attempt in range(2):
+                gen_cfg: Dict[str, Any] = {"temperature": temperature}
+                if use_resp_fmt:
+                    gen_cfg["responseMimeType"] = "application/json"
+                body: Dict[str, Any] = {
+                    "contents": contents,
+                    "generationConfig": gen_cfg,
+                }
+                if system_parts:
+                    body["systemInstruction"] = {"parts": [{"text": "\n".join(system_parts)}]}
+
+                req = urllib.request.Request(
+                    url,
+                    data=json.dumps(body).encode("utf-8"),
+                    headers=headers,
+                )
+                try:
+                    with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                        raw_body = resp.read().decode("utf-8", errors="replace").strip()
+                        res_json = json.loads(raw_body)
+                        candidates = res_json.get("candidates") or []
+                        if not candidates:
+                            last_status = "LLM_PARSE_ERROR"
+                            last_msg = f"[{clean_model}] Gemini API không trả về candidates."
+                            break
+                        parts = ((candidates[0].get("content") or {}).get("parts")) or []
+                        text = "".join(str(p.get("text") or "") for p in parts)
+                        if not text:
+                            last_status = "LLM_PARSE_ERROR"
+                            last_msg = f"[{clean_model}] Gemini API trả về nội dung rỗng."
+                            break
+                        _ACTIVE_LLM_INFO["provider"] = "gemini"
+                        _ACTIVE_LLM_INFO["model"] = clean_model
+                        return text, clean_model, "LLM_API_SUCCESS", ""
+                except urllib.error.HTTPError as exc:
+                    detail = ""
+                    try:
+                        err_body = exc.read().decode("utf-8", errors="replace")
+                        err_json = json.loads(err_body)
+                        if isinstance(err_json, list) and err_json:
+                            err_json = err_json[0]
+                        detail = (
+                            err_json.get("error", {}).get("message")
+                            if isinstance(err_json, dict) and isinstance(err_json.get("error"), dict)
+                            else (err_json.get("message") if isinstance(err_json, dict) else err_body)
+                        ) or err_body
+                    except Exception:
+                        detail = str(exc)
+                    last_status = f"LLM_API_ERROR (HTTP {exc.code})"
+                    last_msg = f"[{clean_model}] {translate_llm_error_vi('Gemini API', exc.code, detail)}"
+                    if exc.code in (401, 403):
+                        break
+                    if exc.code in (400, 422) and use_resp_fmt and attempt == 0:
+                        use_resp_fmt = False
+                        continue
+                    if exc.code == 404:
+                        break
+                    if exc.code in (429, 500, 502, 503) and attempt == 0:
+                        time.sleep(3)
+                        continue
+                    break
+                except Exception as exc:
+                    last_status = "LLM_API_ERROR"
+                    last_msg = f"[{clean_model}] {translate_llm_error_vi('Gemini API', None, str(exc))}"
+                    if "timed out" in str(exc).lower() and attempt == 0:
+                        time.sleep(2)
+                        continue
+                    break
+
+    return None, None, last_status, last_msg
 
 
 def call_openai_compatible_chat(
@@ -642,6 +768,15 @@ def call_openai_compatible_chat(
     timeout_sec: int = 90,
 ) -> Tuple[Optional[str], Optional[str], str, str]:
     """Call an OpenAI-compatible Chat Completions endpoint with retry & model failover."""
+    if provider == "gemini":
+        return call_gemini_native_chat(
+            token=token,
+            messages=messages,
+            candidate_models=candidate_models,
+            response_format=response_format,
+            temperature=temperature,
+            timeout_sec=timeout_sec,
+        )
     cfg = LLM_PROVIDER_CONFIG.get(provider) or LLM_PROVIDER_CONFIG["github"]
     provider_label = cfg["label"]
     endpoint = get_provider_endpoint(provider)

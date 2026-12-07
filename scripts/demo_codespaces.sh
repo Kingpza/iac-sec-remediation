@@ -18,8 +18,10 @@ else
 fi
 echo ""
 
+CKV_SKIP="--skip-path node_modules --skip-path .git --skip-path .venv --skip-path venv --skip-path __pycache__ --skip-path dist --skip-path build --skip-path .terraform --skip-path target"
+
 echo "=== [1/4] Quet tinh + Sinh goi y khac phuc tren bo lab loi ($VULN_DIR) ==="
-checkov -d "$VULN_DIR" --skip-download --enable-secret-scan-all-files --quiet --output json --soft-fail > reports/raw/checkov_before.json
+checkov -d "$VULN_DIR" --skip-download --enable-secret-scan-all-files $CKV_SKIP --quiet --output json --soft-fail > reports/raw/checkov_before.json
 if command -v gitleaks >/dev/null 2>&1; then
   gitleaks detect --source="$VULN_DIR" --no-git --report-format=json --report-path=reports/raw/gitleaks_before.json --exit-code=0
 else
@@ -30,7 +32,7 @@ python3 scripts/pipeline.py   --mode scan   --repo-id "LAB_VULN_01"   --source-d
 
 echo ""
 echo "=== [2/4] Doi chieu kiem chung voi ban tham chieu da gia co ($SEC_DIR) ==="
-checkov -d "$SEC_DIR" --skip-download --enable-secret-scan-all-files --quiet --output json --soft-fail > reports/raw/checkov_after.json
+checkov -d "$SEC_DIR" --skip-download --enable-secret-scan-all-files $CKV_SKIP --quiet --output json --soft-fail > reports/raw/checkov_after.json
 if command -v gitleaks >/dev/null 2>&1; then
   gitleaks detect --source="$SEC_DIR" --no-git --report-format=json --report-path=reports/raw/gitleaks_after.json --exit-code=0
 else
@@ -41,7 +43,7 @@ python3 scripts/pipeline.py   --mode verify   --repo-id "LAB_VERIFY_REF"   --sou
 
 echo ""
 echo "=== [3/4] Tu dong va ban sao co lap bang LLM & Quet lai kiem chung ==="
-python3 scripts/llm_remediate_and_verify.py   --source "$VULN_DIR"   --out-workspace reports/llm_patched_preview   --repo-id "LAB_LLM_AUTO"   --llm-provider "$LLM_PROVIDER"   --model "$LLM_MODEL"   --out-json reports/llm_verification_report.json   --out-md reports/LLM_VERIFICATION_REPORT.md
+python3 scripts/llm_remediate_and_verify.py   --source "$VULN_DIR"   --out-workspace reports/llm_patched_preview   --repo-id "LAB_LLM_AUTO"   --llm-provider "$LLM_PROVIDER"   --model "$LLM_MODEL"   --before-checkov reports/raw/checkov_before.json   --before-gitleaks reports/raw/gitleaks_before.json   --out-json reports/llm_verification_report.json   --out-md reports/LLM_VERIFICATION_REPORT.md
 
 echo ""
 echo "=== [4/4] Tong hop thong ke nhieu do an ==="

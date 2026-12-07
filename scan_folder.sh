@@ -20,7 +20,7 @@ mkdir -p reports/raw reports/repos
 echo "==================================================================="
 echo " [1/3] Dang quet Checkov tren: $TARGET_DIR"
 echo "==================================================================="
-checkov -d "$TARGET_DIR" --skip-download --enable-secret-scan-all-files --quiet --output json --soft-fail > reports/raw/checkov_before.json
+checkov -d "$TARGET_DIR" --skip-download --enable-secret-scan-all-files --skip-path node_modules --skip-path .git --skip-path .venv --skip-path venv --skip-path __pycache__ --skip-path dist --skip-path build --skip-path .terraform --skip-path target --quiet --output json --soft-fail > reports/raw/checkov_before.json
 
 echo "==================================================================="
 echo " [2/3] Dang quet Gitleaks tren: $TARGET_DIR"

@@ -43,7 +43,7 @@ echo ===========================================================================
 
 echo [1/3] Quet Checkov (IaC + bi mat tren tat ca tep)...
 pushd "%TARGET_DIR%"
-"%PY_CMD%" -m checkov.main -d . --skip-download --enable-secret-scan-all-files --quiet --output json --soft-fail > "%~dp0reports\raw\checkov_before.json"
+"%PY_CMD%" -m checkov.main -d . --skip-download --enable-secret-scan-all-files --skip-path node_modules --skip-path .git --skip-path .venv --skip-path venv --skip-path __pycache__ --skip-path dist --skip-path build --skip-path .terraform --skip-path target --quiet --output json --soft-fail > "%~dp0reports\raw\checkov_before.json"
 popd
 
 echo [2/3] Quet Gitleaks tim bi mat ghi cung...

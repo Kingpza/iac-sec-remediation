@@ -13,6 +13,7 @@ End-to-end LLM Remediation & Re-scan Verification Harness.
 """
 
 import argparse
+import concurrent.futures
 import json
 import os
 import re
@@ -46,6 +47,24 @@ def _run_checkov(target_dir: str, out_json: str) -> None:
         ".",
         "--skip-download",
         "--enable-secret-scan-all-files",
+        "--skip-path",
+        "node_modules",
+        "--skip-path",
+        ".git",
+        "--skip-path",
+        ".venv",
+        "--skip-path",
+        "venv",
+        "--skip-path",
+        "__pycache__",
+        "--skip-path",
+        "dist",
+        "--skip-path",
+        "build",
+        "--skip-path",
+        ".terraform",
+        "--skip-path",
+        "target",
         "--quiet",
         "--output",
         "json",
@@ -218,6 +237,8 @@ def run_llm_remediation_verify(
     dry_run: bool = False,
     llm_provider: str = "auto",
     model_name: str = "auto",
+    before_checkov: str = "",
+    before_gitleaks: str = "",
 ) -> Dict[str, Any]:
     """Run before-scan, LLM file patching into isolated workspace, after-scan, and verify."""
     os.makedirs(os.path.join("reports", "raw"), exist_ok=True)
@@ -229,8 +250,16 @@ def run_llm_remediation_verify(
     after_ckv = os.path.join("reports", "raw", f"_llm_{repo_id}_checkov_after.json")
     after_gl = os.path.join("reports", "raw", f"_llm_{repo_id}_gitleaks_after.json")
 
-    _run_checkov(source_dir, before_ckv)
-    has_gl_before = _run_gitleaks(source_dir, before_gl)
+    if before_checkov and os.path.isfile(before_checkov):
+        before_ckv = before_checkov
+    else:
+        _run_checkov(source_dir, before_ckv)
+
+    if before_gitleaks and os.path.isfile(before_gitleaks):
+        before_gl = before_gitleaks
+        has_gl_before = True
+    else:
+        has_gl_before = _run_gitleaks(source_dir, before_gl)
 
     before_findings = pipeline.normalize_findings(
         before_ckv,
@@ -261,6 +290,7 @@ def run_llm_remediation_verify(
     syntax_rejected_files = 0
     active_model_used: Optional[str] = None
 
+    file_jobs: List[Tuple[str, List[Dict[str, Any]], str, str, str]] = []
     for rel_path, file_findings in by_file.items():
         abs_file = os.path.join(out_workspace, rel_path)
         if not os.path.isfile(abs_file):
@@ -268,21 +298,32 @@ def run_llm_remediation_verify(
         with open(abs_file, "r", encoding="utf-8", errors="replace") as fp:
             raw_content = fp.read()
         sanitized_content = pipeline.redact_sensitive_data(raw_content)
+        file_jobs.append((rel_path, file_findings, abs_file, raw_content, sanitized_content))
 
-        if not credential or provider == "none":
-            status = "SKIPPED_NO_API_KEY"
-            summary = "Chưa thiết lập GEMINI_API_KEY (hoặc đang chạy --dry-run)."
-            patched_content = None
-            used_model = None
-        else:
-            status, summary, patched_content, used_model = request_llm_file_patch(
-                rel_path, sanitized_content, file_findings, provider, credential, candidate_models
+    patch_results: Dict[str, Tuple[str, str, Optional[str], Optional[str]]] = {}
+    if not credential or provider == "none":
+        for rel_path, *_ in file_jobs:
+            patch_results[rel_path] = (
+                "SKIPPED_NO_API_KEY",
+                "Chưa thiết lập GEMINI_API_KEY (hoặc đang chạy --dry-run).",
+                None,
+                None,
             )
-            if used_model:
-                active_model_used = used_model
-                if candidate_models and candidate_models[0] != used_model:
-                    candidate_models.remove(used_model)
-                    candidate_models.insert(0, used_model)
+    elif file_jobs:
+        def _patch_one(job: Tuple[str, List[Dict[str, Any]], str, str, str]) -> Tuple[str, Tuple[str, str, Optional[str], Optional[str]]]:
+            r_path, f_findings, _, _, s_content = job
+            return r_path, request_llm_file_patch(
+                r_path, s_content, f_findings, provider, credential, candidate_models
+            )
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, len(file_jobs))) as pool:
+            for r_path, res in pool.map(_patch_one, file_jobs):
+                patch_results[r_path] = res
+
+    for rel_path, file_findings, abs_file, raw_content, _ in file_jobs:
+        status, summary, patched_content, used_model = patch_results[rel_path]
+        if used_model:
+            active_model_used = used_model
 
         patch_applied = False
         if patched_content is not None:
@@ -369,6 +410,8 @@ def main() -> None:
         help="Gemini model name (e.g., gemini-2.5-flash-lite) or 'auto'",
     )
     parser.add_argument("--dry-run", action="store_true", help="Skip live LLM API call")
+    parser.add_argument("--before-checkov", default="", help="Optional pre-computed Checkov JSON for source")
+    parser.add_argument("--before-gitleaks", default="", help="Optional pre-computed Gitleaks JSON for source")
     args = parser.parse_args()
 
     metrics = run_llm_remediation_verify(
@@ -380,6 +423,8 @@ def main() -> None:
         dry_run=args.dry_run,
         llm_provider=args.llm_provider,
         model_name=args.model,
+        before_checkov=args.before_checkov,
+        before_gitleaks=args.before_gitleaks,
     )
     pass_text = (
         f"{metrics['rescan_pass_rate_percent']}%"

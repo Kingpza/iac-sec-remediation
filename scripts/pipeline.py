@@ -13,6 +13,7 @@ Supports:
 """
 
 import argparse
+import concurrent.futures
 import glob
 import importlib.metadata
 import json
@@ -499,6 +500,7 @@ GEMINI_MODELS = [
 ]
 
 _ACTIVE_LLM_INFO: Dict[str, str] = {"provider": "", "model": ""}
+_ACTIVE_GEMINI_BASE_URL: str = ""
 
 
 def _clean_secret_env(val: Optional[str]) -> Optional[str]:
@@ -558,6 +560,7 @@ def call_gemini_native_chat(
     timeout_sec: int = 90,
 ) -> Tuple[Optional[str], Optional[str], str, str]:
     """Call Google Gemini / Vertex AI Express Mode native generateContent REST API."""
+    global _ACTIVE_GEMINI_BASE_URL
     clean_tok = _clean_secret_env(token) or ""
     models = list(candidate_models or get_gemini_candidate_models())[:6]
     last_status = "LLM_API_ERROR"
@@ -574,7 +577,14 @@ def call_gemini_native_chat(
             gem_role = "model" if role == "assistant" else "user"
             contents.append({"role": gem_role, "parts": [{"text": content}]})
 
-    if clean_tok.startswith("AQ."):
+    if _ACTIVE_GEMINI_BASE_URL:
+        other = (
+            "https://generativelanguage.googleapis.com/v1beta/models"
+            if "aiplatform" in _ACTIVE_GEMINI_BASE_URL
+            else "https://aiplatform.googleapis.com/v1/publishers/google/models"
+        )
+        base_urls = [_ACTIVE_GEMINI_BASE_URL, other]
+    elif clean_tok.startswith("AQ."):
         base_urls = [
             "https://aiplatform.googleapis.com/v1/publishers/google/models",
             "https://generativelanguage.googleapis.com/v1beta/models",
@@ -628,6 +638,7 @@ def call_gemini_native_chat(
                             last_status = "LLM_PARSE_ERROR"
                             last_msg = f"[{clean_model}] Gemini API trả về nội dung rỗng."
                             break
+                        _ACTIVE_GEMINI_BASE_URL = base_url
                         _ACTIVE_LLM_INFO["provider"] = "gemini"
                         _ACTIVE_LLM_INFO["model"] = clean_model
                         return text, clean_model, "LLM_API_SUCCESS", ""
@@ -1448,6 +1459,35 @@ def main() -> None:
     llm_budget = [args.max_llm_calls] if args.max_llm_calls > 0 else None
     if args.llm_model:
         os.environ["LLM_MODEL"] = args.llm_model
+
+    provider_check, cred_check = resolve_llm_provider(args.llm_provider)
+    if args.llm_provider != "none" and provider_check != "none" and cred_check:
+        unique_items: List[Tuple[Tuple[str, str], Dict[str, Any]]] = []
+        seen_cache_keys = set()
+        budget_limit = args.max_llm_calls if args.max_llm_calls > 0 else len(before_findings)
+        for item in before_findings:
+            ck = (item["rule_id"], item["sanitized_code"])
+            if ck not in seen_cache_keys and len(unique_items) < budget_limit:
+                seen_cache_keys.add(ck)
+                unique_items.append((ck, item))
+        if unique_items:
+            def _run_one(pair: Tuple[Tuple[str, str], Dict[str, Any]]) -> Tuple[Tuple[str, str], Dict[str, str]]:
+                ck, sample = pair
+                res = generate_remediation(
+                    sample,
+                    llm_provider=args.llm_provider,
+                    cache=None,
+                    llm_budget=None,
+                    preferred_model=args.llm_model or None,
+                )
+                return ck, res
+
+            with concurrent.futures.ThreadPoolExecutor(max_workers=min(4, len(unique_items))) as pool:
+                for ck, res in pool.map(_run_one, unique_items):
+                    cache[ck] = res
+            if llm_budget is not None:
+                llm_budget[0] = max(0, llm_budget[0] - len(unique_items))
+
     for item in before_findings:
         item["remediation"] = generate_remediation(
             item,

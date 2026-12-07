@@ -497,9 +497,9 @@ def normalize_findings(
 
 GEMINI_MODELS = [
     "gemini-3.5-flash-lite",
+    "gemini-3-flash",
     "gemini-2.5-flash-lite",
     "gemini-2.5-flash",
-    "gemini-3-flash",
     "gemini-2.0-flash",
 ]
 
@@ -545,7 +545,7 @@ def get_gemini_candidate_models(preferred_model: Optional[str] = None) -> List[s
 def translate_gemini_error_vi(code: Optional[int], detail: str) -> str:
     """Translate common Gemini API HTTP errors into concise Vietnamese."""
     if code in (401, 403):
-        return f"GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP {code})."
+        return f"GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP {code}): {detail}" if detail else f"GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP {code})."
     if code == 429:
         return "Vượt giới hạn lượt gọi Gemini API (HTTP 429), vui lòng chờ một lát."
     if code == 404:
@@ -581,13 +581,11 @@ def call_gemini_native_chat(
             gem_role = "model" if role == "assistant" else "user"
             contents.append({"role": gem_role, "parts": [{"text": content}]})
 
-    if clean_tok.startswith("AQ."):
-        base_urls = ["https://aiplatform.googleapis.com/v1/publishers/google/models"]
-    elif _ACTIVE_GEMINI_BASE_URL:
+    if _ACTIVE_GEMINI_BASE_URL:
         other = (
-            "https://generativelanguage.googleapis.com/v1beta/models"
-            if "aiplatform" in _ACTIVE_GEMINI_BASE_URL
-            else "https://aiplatform.googleapis.com/v1/publishers/google/models"
+            "https://aiplatform.googleapis.com/v1/publishers/google/models"
+            if "generativelanguage" in _ACTIVE_GEMINI_BASE_URL
+            else "https://generativelanguage.googleapis.com/v1beta/models"
         )
         base_urls = [_ACTIVE_GEMINI_BASE_URL, other]
     else:

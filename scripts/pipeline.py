@@ -573,9 +573,8 @@ def call_github_models_chat(
 
     headers = {
         "Content-Type": "application/json",
-        "Accept": "application/vnd.github+json",
+        "Accept": "application/json",
         "Authorization": f"Bearer {clean_tok}",
-        "X-GitHub-Api-Version": "2022-11-28",
     }
 
     for model_name in models:
@@ -596,7 +595,24 @@ def call_github_models_chat(
             )
             try:
                 with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-                    res_json = json.loads(resp.read().decode("utf-8"))
+                    raw_body = resp.read().decode("utf-8", errors="replace").strip()
+                    if not raw_body:
+                        last_status = "LLM_PARSE_ERROR"
+                        last_msg = f"GitHub Models trả về phản hồi rỗng (HTTP {getattr(resp, 'status', 200)})."
+                        if attempt == 0:
+                            time.sleep(2)
+                            continue
+                        break
+                    try:
+                        res_json = json.loads(raw_body)
+                    except json.JSONDecodeError:
+                        last_status = "LLM_PARSE_ERROR"
+                        snippet = raw_body[:160].replace("\n", " ")
+                        last_msg = f"Phản hồi từ GitHub Models không phải JSON (HTTP {getattr(resp, 'status', 200)}): {snippet}"
+                        if attempt == 0:
+                            time.sleep(2)
+                            continue
+                        break
                     choices = res_json.get("choices") or []
                     if not choices:
                         last_status = "LLM_PARSE_ERROR"

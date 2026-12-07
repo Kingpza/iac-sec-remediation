@@ -1,0 +1,51 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: student-portal-api
+  labels:
+    app: student-portal-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: student-portal-api
+  template:
+    metadata:
+      labels:
+        app: student-portal-api
+    spec:
+      hostNetwork: true
+      hostPID: true
+      hostIPC: true
+      automountServiceAccountToken: true
+      containers:
+        - name: student-portal-api
+          image: student-portal-api:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          securityContext:
+            privileged: true
+            runAsUser: 0
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: false
+          env:
+            - name: DB_PASSWORD
+              value: "admin123456"
+            - name: JWT_SECRET
+              value: "hardcoded_k8s_jwt_secret"
+            - name: STRIPE_API_KEY
+              value: "sk_test_51N9xFakeSecretKeyForDemoOnly"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: student-portal-api-service
+spec:
+  type: LoadBalancer
+  selector:
+    app: student-portal-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000

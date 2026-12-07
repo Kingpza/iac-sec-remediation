@@ -1,0 +1,124 @@
+name: "IaC Security Scan & LLM Remediation"
+description: "Quét lỗi cấu hình bảo mật IaC (Checkov + Gitleaks + ExtendedAppScanner), ẩn danh bí mật, sinh gợi ý khắc phục bằng GitHub Models API và đối chiếu tỷ lệ vượt quét lại."
+
+inputs:
+  target_dir:
+    description: "Thư mục chứa mã hạ tầng cần quét"
+    required: false
+    default: "."
+  after_dir:
+    description: "Thư mục bản đã sửa (tùy chọn) để tự động tính Tỷ lệ vượt quét lại (Re-scan Pass Rate)"
+    required: false
+    default: ""
+  repo_id:
+    description: "Mã định danh ẩn danh của đồ án (ví dụ: STU_01)"
+    required: false
+    default: "STUDENT_REPO"
+  llm_provider:
+    description: "Nhà cung cấp LLM: auto, github (GitHub Models API) hoặc none"
+    required: false
+    default: "auto"
+  llm_model:
+    description: "Tên mô hình cụ thể (ví dụ: openai/gpt-4o-mini, meta/meta-llama-3.3-70b-instruct)"
+    required: false
+    default: "openai/gpt-4o-mini"
+  github_token:
+    description: "GitHub Token có quyền models: read để gọi GitHub Models API (mặc định dùng github.token)"
+    required: false
+    default: ${{ github.token }}
+  gitleaks_config:
+    description: "Đường dẫn tệp cấu hình .gitleaks.toml tùy chọn"
+    required: false
+    default: ""
+  max_llm_calls:
+    description: "Giới hạn tối đa số lượt gọi LLM trong một lần chạy"
+    required: false
+    default: "20"
+  out_dir:
+    description: "Thư mục xuất báo cáo đầu ra"
+    required: false
+    default: "reports"
+  fail_on_findings:
+    description: "Trả mã lỗi CI (exit 1) nếu còn phát hiện vi phạm (true/false)"
+    required: false
+    default: "false"
+
+outputs:
+  report_markdown:
+    description: "Đường dẫn tệp báo cáo tổng hợp Markdown"
+    value: ${{ steps.run-pipeline.outputs.report_markdown }}
+  report_json:
+    description: "Đường dẫn tệp dữ liệu chuẩn hóa JSON"
+    value: ${{ steps.run-pipeline.outputs.report_json }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Cài đặt Python 3.11
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Cài đặt Checkov & PyYAML
+      shell: bash
+      run: pip install --quiet checkov pyyaml
+
+    - name: Cài đặt Gitleaks v8.21.2
+      shell: bash
+      run: |
+        if ! command -v gitleaks >/dev/null 2>&1; then
+          wget -q https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz
+          tar -xzf gitleaks_8.21.2_linux_x64.tar.gz
+          sudo mv gitleaks /usr/local/bin/
+          rm -f gitleaks_8.21.2_linux_x64.tar.gz
+        fi
+
+    - name: Quét tĩnh trước sửa (Checkov + Gitleaks)
+      shell: bash
+      run: |
+        mkdir -p "${{ inputs.out_dir }}/raw"
+        rm -f "${{ inputs.out_dir }}/raw/checkov_before.json" "${{ inputs.out_dir }}/raw/gitleaks_before.json"               "${{ inputs.out_dir }}/raw/checkov_after.json" "${{ inputs.out_dir }}/raw/gitleaks_after.json"
+
+        checkov -d "${{ inputs.target_dir }}" --skip-download --enable-secret-scan-all-files --quiet --output json --soft-fail > "${{ inputs.out_dir }}/raw/checkov_before.json"
+        GL_CFG=""
+        if [ -n "${{ inputs.gitleaks_config }}" ] && [ -f "${{ inputs.gitleaks_config }}" ]; then
+          GL_CFG="--config=${{ inputs.gitleaks_config }}"
+        elif [ -f ".gitleaks.toml" ] && [ "${{ inputs.target_dir }}" = "." ]; then
+          GL_CFG="--config=.gitleaks.toml"
+        fi
+        gitleaks detect --source="${{ inputs.target_dir }}" --no-git $GL_CFG --report-format=json --report-path="${{ inputs.out_dir }}/raw/gitleaks_before.json" --exit-code=0
+
+    - name: Quét lại sau sửa (nếu có after_dir)
+      if: ${{ inputs.after_dir != '' }}
+      shell: bash
+      run: |
+        checkov -d "${{ inputs.after_dir }}" --skip-download --enable-secret-scan-all-files --quiet --output json --soft-fail > "${{ inputs.out_dir }}/raw/checkov_after.json"
+        gitleaks detect --source="${{ inputs.after_dir }}" --no-git --report-format=json --report-path="${{ inputs.out_dir }}/raw/gitleaks_after.json" --exit-code=0
+
+    - name: Chuẩn hóa, Ẩn danh, Sinh gợi ý LLM & Tổng hợp báo cáo
+      id: run-pipeline
+      shell: bash
+      env:
+        GITHUB_TOKEN: ${{ inputs.github_token }}
+      run: |
+        EXTRA_ARGS=()
+        if [ -n "${{ inputs.after_dir }}" ]; then
+          EXTRA_ARGS+=(--mode verify --after-dir "${{ inputs.after_dir }}" --strip-after-prefix "${{ inputs.after_dir }}")
+        else
+          EXTRA_ARGS+=(--mode scan)
+        fi
+        if [ -n "${{ inputs.llm_model }}" ]; then
+          EXTRA_ARGS+=(--llm-model "${{ inputs.llm_model }}")
+        fi
+
+        python3 "${{ github.action_path }}/../../../scripts/pipeline.py"           --repo-id "${{ inputs.repo_id }}"           --source-dir "${{ inputs.target_dir }}"           --strip-before-prefix "${{ inputs.target_dir }}"           --checkov-before "${{ inputs.out_dir }}/raw/checkov_before.json"           --gitleaks-before "${{ inputs.out_dir }}/raw/gitleaks_before.json"           --checkov-after "${{ inputs.out_dir }}/raw/checkov_after.json"           --gitleaks-after "${{ inputs.out_dir }}/raw/gitleaks_after.json"           --llm-provider "${{ inputs.llm_provider }}"           --max-llm-calls "${{ inputs.max_llm_calls }}"           --out-json "${{ inputs.out_dir }}/normalized_remediation_report.json"           --out-md "${{ inputs.out_dir }}/SUMMARY_REPORT.md"           "${EXTRA_ARGS[@]}"
+
+        if [ -f "${{ inputs.out_dir }}/SUMMARY_REPORT.md" ]; then
+          cat "${{ inputs.out_dir }}/SUMMARY_REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        echo "report_markdown=${{ inputs.out_dir }}/SUMMARY_REPORT.md" >> "$GITHUB_OUTPUT"
+        echo "report_json=${{ inputs.out_dir }}/normalized_remediation_report.json" >> "$GITHUB_OUTPUT"
+
+        if [ "${{ inputs.fail_on_findings }}" = "true" ]; then
+          python3 -c "import json,sys; d=json.load(open('${{ inputs.out_dir }}/normalized_remediation_report.json')); sm=d['summary_metrics']; rem=sm.get('remaining_count') if sm.get('mode')=='verify' else sm.get('total_before',0); sys.exit(1 if (rem or 0)>0 else 0)"
+        fi

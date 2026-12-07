@@ -1,0 +1,57 @@
+name: Quet loi cau hinh bao mat IaC & Sinh goi y khac phuc
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      target_dir:
+        description: "Thư mục mã hạ tầng cần quét (mặc định: labs/student-demo-vulnerable)"
+        required: false
+        default: "labs/student-demo-vulnerable"
+      after_dir:
+        description: "Thư mục bản đã sửa để đối chiếu verify (để trống nếu chỉ quét đơn lẻ)"
+        required: false
+        default: "labs/student-demo-secure"
+      llm_provider:
+        description: "Nhà cung cấp LLM (auto / github / none)"
+        required: false
+        default: "github"
+      llm_model:
+        description: "Tên mô hình GitHub Models (ví dụ: openai/gpt-4o-mini)"
+        required: false
+        default: "openai/gpt-4o-mini"
+
+# Quyền models: read cho phép workflow gọi GitHub Models API trực tiếp bằng GITHUB_TOKEN có sẵn
+permissions:
+  contents: read
+  models: read
+
+jobs:
+  iac-security-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Lấy mã nguồn kho lưu trữ
+        uses: actions/checkout@v4
+
+      - name: Chạy Composite Action Quét IaC & Sinh gợi ý GitHub Models
+        uses: ./.github/actions/iac-sec-scan
+        with:
+          target_dir: ${{ inputs.target_dir || 'labs/student-demo-vulnerable' }}
+          after_dir: ${{ inputs.after_dir || 'labs/student-demo-secure' }}
+          repo_id: ${{ github.event.repository.name }}
+          llm_provider: ${{ inputs.llm_provider || 'github' }}
+          llm_model: ${{ inputs.llm_model || 'openai/gpt-4o-mini' }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          max_llm_calls: "15"
+
+      - name: Lưu trữ gói báo cáo kiểm tra (Artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: iac-security-audit-reports
+          path: |
+            reports/SUMMARY_REPORT.md
+            reports/normalized_remediation_report.json
+            reports/raw/

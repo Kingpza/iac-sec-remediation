@@ -1,0 +1,12 @@
+{
+  "name": "student-book-portal-api-secure",
+  "version": "1.0.0",
+  "description": "Hardened Student Capstone REST API - Book & Library Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

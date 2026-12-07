@@ -1,0 +1,12 @@
+{
+  "name": "student-book-portal-api",
+  "version": "1.0.0",
+  "description": "Student Capstone REST API - Book & Payment Portal",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

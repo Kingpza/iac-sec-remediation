@@ -21,6 +21,8 @@ set "REPO_ID=%~2"
 if "%REPO_ID%"=="" for %%I in ("%TARGET_DIR%") do set "REPO_ID=%%~nxI"
 if "%REPO_ID%"=="" set "REPO_ID=DRIVE_%TARGET_DIR:~0,1%"
 set "REPO_ID=%REPO_ID: =_%"
+set "LLM_PROVIDER=%~3"
+if "%LLM_PROVIDER%"=="" set "LLM_PROVIDER=auto"
 
 set "PY_CMD=python"
 if exist "%~dp0.venv\Scripts\python.exe" set "PY_CMD=%~dp0.venv\Scripts\python.exe"
@@ -48,11 +50,12 @@ echo [2/3] Quet Gitleaks tim bi mat ghi cung...
 if not "%GITLEAKS_CMD%"=="" (
     "%GITLEAKS_CMD%" detect --source="%TARGET_DIR%" --no-git --report-format=json --report-path="%~dp0reports\raw\gitleaks_before.json" --exit-code=0
 ) else (
-    echo     [CANH BAO] Chua tim thay 'gitleaks'; chi dung ket qua Checkov.
+    echo []> "%~dp0reports\raw\gitleaks_before.json"
+    echo     [CANH BAO] Chua tim thay 'gitleaks'; chi dung ket qua Checkov + ExtendedAppScanner.
 )
 
 echo [3/3] Chuan hoa, an danh bi mat, thong ke theo loai va sinh goi y...
-"%PY_CMD%" "%~dp0scripts\pipeline.py" --mode scan --repo-id "%REPO_ID%" --source-dir "%TARGET_DIR%" --strip-before-prefix "%TARGET_DIR%" --checkov-before "%~dp0reports\raw\checkov_before.json" --gitleaks-before "%~dp0reports\raw\gitleaks_before.json" --out-json "%~dp0reports\repos\%REPO_ID%.json" --out-md "%~dp0reports\SUMMARY_REPORT.md"
+"%PY_CMD%" "%~dp0scripts\pipeline.py" --mode scan --repo-id "%REPO_ID%" --source-dir "%TARGET_DIR%" --strip-before-prefix "%TARGET_DIR%" --checkov-before "%~dp0reports\raw\checkov_before.json" --gitleaks-before "%~dp0reports\raw\gitleaks_before.json" --llm-provider "%LLM_PROVIDER%" --max-llm-calls 20 --out-json "%~dp0reports\repos\%REPO_ID%.json" --out-md "%~dp0reports\SUMMARY_REPORT.md"
 copy /y "%~dp0reports\repos\%REPO_ID%.json" "%~dp0reports\normalized_remediation_report.json" >nul
 
 echo ============================================================================

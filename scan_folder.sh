@@ -7,7 +7,12 @@ if [ $# -lt 1 ]; then
 fi
 
 TARGET_DIR="$1"
-REPO_ID="${2:-$(basename "$(realpath "$TARGET_DIR")")}"
+if [ ! -d "$TARGET_DIR" ]; then
+  echo "[LOI] Khong tim thay thu muc: $TARGET_DIR"
+  exit 1
+fi
+TARGET_REALPATH="$(realpath "$TARGET_DIR")"
+REPO_ID="${2:-$(basename "$TARGET_REALPATH")}"
 LLM_PROVIDER="${3:-auto}"
 
 mkdir -p reports/raw reports/repos
@@ -30,7 +35,7 @@ fi
 echo "==================================================================="
 echo " [3/3] Chuan hoa, An danh, Sinh goi y LLM ($LLM_PROVIDER) & Xuat bao cao"
 echo "==================================================================="
-python3 scripts/pipeline.py   --mode scan   --repo-id "$REPO_ID"   --source-dir "$TARGET_DIR"   --strip-before-prefix "$TARGET_DIR"   --checkov-before reports/raw/checkov_before.json   --gitleaks-before reports/raw/gitleaks_before.json   --llm-provider "$LLM_PROVIDER"   --max-llm-calls 20   --out-json "reports/repos/${REPO_ID}.json"   --out-md "reports/SUMMARY_REPORT.md"
+python3 scripts/pipeline.py   --mode scan   --repo-id "$REPO_ID"   --source-dir "$TARGET_DIR"   --strip-before-prefix "$TARGET_DIR"   --strip-before-prefix "$TARGET_REALPATH"   --checkov-before reports/raw/checkov_before.json   --gitleaks-before reports/raw/gitleaks_before.json   --llm-provider "$LLM_PROVIDER"   --max-llm-calls 20   --out-json "reports/repos/${REPO_ID}.json"   --out-md "reports/SUMMARY_REPORT.md"
 
 cp "reports/repos/${REPO_ID}.json" reports/normalized_remediation_report.json
 echo "[OK] Xem bao cao tai: reports/SUMMARY_REPORT.md"

@@ -495,7 +495,6 @@ def normalize_findings(
 
 
 GITHUB_MODELS_ENDPOINT = "https://models.github.ai/inference/chat/completions"
-GITHUB_MODELS_AZURE_ENDPOINT = "https://models.inference.ai.azure.com/chat/completions"
 
 FALLBACK_GITHUB_MODELS = [
     "openai/gpt-4o-mini",
@@ -575,90 +574,88 @@ def call_github_models_chat(
     headers = {
         "Content-Type": "application/json",
         "Accept": "application/json",
+        "User-Agent": "iac-sec-remediation/1.0",
         "Authorization": f"Bearer {clean_tok}",
     }
 
-    endpoints = [
-        (GITHUB_MODELS_ENDPOINT, lambda m: m),
-        (GITHUB_MODELS_AZURE_ENDPOINT, lambda m: m.split("/", 1)[-1] if "/" in m else m),
-    ]
+    for model_name in models:
+        use_resp_fmt = response_format is not None
+        for attempt in range(2):
+            body: Dict[str, Any] = {
+                "model": model_name,
+                "messages": messages,
+                "temperature": temperature,
+            }
+            if use_resp_fmt and response_format is not None:
+                body["response_format"] = response_format
 
-    for ep_url, model_mapper in endpoints:
-        for model_name in models:
-            mapped_model = model_mapper(model_name)
-            use_resp_fmt = response_format is not None
-            for attempt in range(2):
-                body: Dict[str, Any] = {
-                    "model": mapped_model,
-                    "messages": messages,
-                    "temperature": temperature,
-                }
-                if use_resp_fmt and response_format is not None:
-                    body["response_format"] = response_format
-
-                req = urllib.request.Request(
-                    ep_url,
-                    data=json.dumps(body).encode("utf-8"),
-                    headers=headers,
-                )
-                try:
-                    with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
-                        raw_body = resp.read().decode("utf-8", errors="replace").strip()
-                        if not raw_body:
-                            last_status = "LLM_PARSE_ERROR"
-                            last_msg = f"GitHub Models trả về phản hồi rỗng (HTTP {getattr(resp, 'status', 200)})."
-                            if attempt == 0:
-                                time.sleep(2)
-                                continue
-                            break
-                        try:
-                            res_json = json.loads(raw_body)
-                        except json.JSONDecodeError:
-                            last_status = "LLM_PARSE_ERROR"
-                            snippet = raw_body[:160].replace("\n", " ")
-                            last_msg = f"Phản hồi từ GitHub Models không phải JSON (HTTP {getattr(resp, 'status', 200)}): {snippet}"
-                            break
-                        choices = res_json.get("choices") or []
-                        if not choices:
-                            last_status = "LLM_PARSE_ERROR"
-                            last_msg = "Phản hồi từ GitHub Models không có trường choices."
-                            break
-                        text = (choices[0].get("message") or {}).get("content") or ""
-                        _ACTIVE_LLM_INFO["provider"] = "github"
-                        _ACTIVE_LLM_INFO["model"] = model_name
-                        return text, model_name, "LLM_API_SUCCESS", ""
-                except urllib.error.HTTPError as exc:
-                    detail = ""
-                    try:
-                        err_body = exc.read().decode("utf-8", errors="replace")
-                        err_json = json.loads(err_body)
-                        detail = (
-                            err_json.get("error", {}).get("message")
-                            if isinstance(err_json.get("error"), dict)
-                            else err_json.get("message")
-                        ) or err_body
-                    except Exception:
-                        detail = str(exc)
-                    last_status = f"LLM_API_ERROR (HTTP {exc.code})"
-                    last_msg = translate_github_models_error_vi(exc.code, detail)
-                    if exc.code in (401, 403):
-                        return None, None, last_status, last_msg
-                    if exc.code == 400 and use_resp_fmt and attempt == 0:
-                        use_resp_fmt = False
-                        continue
-                    if exc.code == 404:
+            req = urllib.request.Request(
+                GITHUB_MODELS_ENDPOINT,
+                data=json.dumps(body).encode("utf-8"),
+                headers=headers,
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=timeout_sec) as resp:
+                    raw_body = resp.read().decode("utf-8", errors="replace").strip()
+                    if not raw_body:
+                        last_status = "LLM_PARSE_ERROR"
+                        last_msg = f"[{model_name}] GitHub Models trả về phản hồi rỗng (HTTP {getattr(resp, 'status', 200)})."
+                        if attempt == 0:
+                            time.sleep(2)
+                            continue
                         break
-                    if exc.code in (429, 500, 502, 503) and attempt == 0:
-                        time.sleep(2)
-                        continue
+                    try:
+                        res_json = json.loads(raw_body)
+                    except json.JSONDecodeError:
+                        last_status = "LLM_PARSE_ERROR"
+                        snippet = raw_body[:160].replace("\n", " ")
+                        last_msg = f"[{model_name}] Phản hồi từ GitHub Models không phải JSON (HTTP {getattr(resp, 'status', 200)}): {snippet}"
+                        break
+                    choices = res_json.get("choices") or []
+                    if not choices:
+                        last_status = "LLM_PARSE_ERROR"
+                        last_msg = f"[{model_name}] Phản hồi từ GitHub Models không có trường choices."
+                        break
+                    text = (choices[0].get("message") or {}).get("content") or ""
+                    _ACTIVE_LLM_INFO["provider"] = "github"
+                    _ACTIVE_LLM_INFO["model"] = model_name
+                    return text, model_name, "LLM_API_SUCCESS", ""
+            except urllib.error.HTTPError as exc:
+                detail = ""
+                try:
+                    err_body = exc.read().decode("utf-8", errors="replace")
+                    err_json = json.loads(err_body)
+                    detail = (
+                        err_json.get("error", {}).get("message")
+                        if isinstance(err_json.get("error"), dict)
+                        else err_json.get("message")
+                    ) or err_body
+                except Exception:
+                    detail = str(exc)
+                last_status = f"LLM_API_ERROR (HTTP {exc.code})"
+                last_msg = f"[{model_name}] {translate_github_models_error_vi(exc.code, detail)}"
+                if exc.code in (401, 403):
+                    return None, None, last_status, last_msg
+                if exc.code in (400, 422) and use_resp_fmt and attempt == 0:
+                    use_resp_fmt = False
+                    continue
+                if exc.code == 404:
                     break
-                except Exception as exc:
-                    last_status = "LLM_API_ERROR"
-                    last_msg = translate_github_models_error_vi(None, str(exc))
-                    if "timed out" in str(exc).lower() and attempt == 0:
-                        time.sleep(2)
-                        continue
-                    break
+                if exc.code in (429, 500, 502, 503) and attempt == 0:
+                    retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                    wait_sec = 3
+                    if retry_after and str(retry_after).isdigit():
+                        wait_sec = min(max(int(retry_after), 1), 10)
+                    time.sleep(wait_sec)
+                    continue
+                break
+            except Exception as exc:
+                last_status = "LLM_API_ERROR"
+                last_msg = f"[{model_name}] {translate_github_models_error_vi(None, str(exc))}"
+                if "timed out" in str(exc).lower() and attempt == 0:
+                    time.sleep(2)
+                    continue
+                break
 
     return None, None, last_status, last_msg
 

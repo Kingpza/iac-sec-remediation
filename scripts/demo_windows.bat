@@ -59,11 +59,11 @@ if not "%GITLEAKS_CMD%"=="" (
 "%PY_CMD%" scripts\pipeline.py --mode verify --repo-id "LAB_VERIFY_REF" --source-dir "%VULN_DIR%" --after-dir "%SEC_DIR%" --strip-before-prefix "%VULN_DIR%" --strip-after-prefix "%SEC_DIR%" --checkov-before reports\raw\checkov_before.json --gitleaks-before reports\raw\gitleaks_before.json --checkov-after reports\raw\checkov_after.json --gitleaks-after reports\raw\gitleaks_after.json --llm-provider none --out-json reports\lab_verify_ref.json --out-md reports\LAB_VERIFY_REPORT.md
 
 echo.
-echo === [3/4] Tu dong va ban sao co lap bang LLM ^& Quet lai kiem chung ^(RQ2/RQ3^) ===
+echo === [3/4] Tu dong va ban sao co lap bang LLM ^& Quet lai kiem chung ===
 "%PY_CMD%" scripts\llm_remediate_and_verify.py --source "%VULN_DIR%" --out-workspace reports\llm_patched_preview --repo-id "LAB_LLM_AUTO" --llm-provider "%LLM_PROVIDER%" --model "%LLM_MODEL%" --out-json reports\llm_verification_report.json --out-md reports\LLM_VERIFICATION_REPORT.md
 
 echo.
-echo === [4/4] Tong hop thong ke nhieu do an ^(RQ1^) ===
+echo === [4/4] Tong hop thong ke nhieu do an ===
 "%PY_CMD%" scripts\pipeline.py --mode aggregate --aggregate-dir reports\repos --out-json reports\aggregate_report.json --out-md reports\AGGREGATE_SUMMARY.md
 
 echo.

@@ -111,7 +111,7 @@ python scripts\llm_remediate_and_verify.py --source "labs\student-demo-vulnerabl
 
 ---
 
-## Công thức đánh giá & Biểu mẫu kiểm tra thủ công (RQ3)
+## Công thức đánh giá & Biểu mẫu kiểm tra thủ công
 
 $$
 \text{Tỷ lệ vượt quét lại (\%)} = \frac{\text{Số phát hiện vượt quét lại}}{\text{Số phát hiện đã áp dụng sửa và quét lại hợp lệ}} \times 100\%

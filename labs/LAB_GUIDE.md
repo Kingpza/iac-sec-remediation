@@ -30,7 +30,7 @@ Bộ lab đi kèm đề tài *"Quét lỗi cấu hình bảo mật trong mã h�
    python3 scripts/llm_remediate_and_verify.py      --source labs/student-demo-vulnerable      --out-workspace reports/llm_patched_preview      --repo-id LAB_LLM_AUTO      --llm-provider github
    ```
    Mở `reports/LLM_VERIFICATION_REPORT.md` và đối chiếu tệp trong `reports/llm_patched_preview/` với bản gốc.
-3. **Bước 3 — Chấm thủ công mẫu gợi ý (RQ3):**
+3. **Bước 3 — Chấm thủ công mẫu gợi ý:**
    Chọn tối thiểu 5 phát hiện đại diện từ 4 nhóm lỗi, chấm điểm theo 2 tiêu chí: *Đúng bảo mật (0–2)* và *Giữ chức năng (0–2)* theo biểu mẫu trong `README.md`.
 4. **Bước 4 — Chạy Demo tổng thể đối chiếu `vulnerable` vs `secure`:**
    Chạy `bash scripts/demo_codespaces.sh` để sinh đầy đủ 4 báo cáo trình diễn.

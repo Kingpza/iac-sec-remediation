@@ -252,6 +252,10 @@ An toàn tuyệt đối cho mã nguồn: chỉ xóa thư mục `reports/` sinh r
 
 ```powershell
 git add .; git commit -m "Update"; git push origin main
+//đưa reports lên git
+git add -f reports/
+git commit -m "Add demo reports"
+git push origin main
 ```
 
 ### Trường hợp C — Đưa toàn bộ kho mã về đúng bản gốc trên GitHub

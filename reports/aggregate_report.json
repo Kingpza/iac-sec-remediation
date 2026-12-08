@@ -1,0 +1,88 @@
+{
+  "timestamp": "2026-12-08T12:38:43.633480+00:00",
+  "repo_count": 1,
+  "total_findings": 64,
+  "verified_findings": 0,
+  "passed_rescan_count": null,
+  "overall_rescan_pass_rate_percent": null,
+  "by_category": {
+    "Mở cổng / Quyền truy cập quá rộng": {
+      "count": 19,
+      "share_percent": 29.69,
+      "passed_rescan": null
+    },
+    "Kho lưu trữ công khai": {
+      "count": 2,
+      "share_percent": 3.12,
+      "passed_rescan": null
+    },
+    "Bí mật ghi cứng trong mã": {
+      "count": 12,
+      "share_percent": 18.75,
+      "passed_rescan": null
+    },
+    "Cấu hình bảo mật IaC khác": {
+      "count": 31,
+      "share_percent": 48.44,
+      "passed_rescan": null
+    }
+  },
+  "repos": [
+    {
+      "repo_id": "LAB_VULN_01",
+      "mode": "scan",
+      "timestamp": "2026-12-08T12:37:32.045536+00:00",
+      "total_before": 64,
+      "total_after": null,
+      "total_applied_and_rescanned": 0,
+      "passed_rescan_count": null,
+      "remaining_count": null,
+      "rescan_pass_rate_percent": null,
+      "by_category": {
+        "Mở cổng / Quyền truy cập quá rộng": {
+          "before": 19,
+          "passed": null,
+          "remaining": null,
+          "pass_rate_percent": null
+        },
+        "Kho lưu trữ công khai": {
+          "before": 2,
+          "passed": null,
+          "remaining": null,
+          "pass_rate_percent": null
+        },
+        "Bí mật ghi cứng trong mã": {
+          "before": 12,
+          "passed": null,
+          "remaining": null,
+          "pass_rate_percent": null
+        },
+        "Cấu hình bảo mật IaC khác": {
+          "before": 31,
+          "passed": null,
+          "remaining": null,
+          "pass_rate_percent": null
+        }
+      },
+      "project_name": "student-demo-vulnerable",
+      "tool_metadata": {
+        "checkov_version": "3.4.7",
+        "gitleaks_version": "8.30.1",
+        "llm_provider": "gemini",
+        "llm_model": "Gemini API (gemini-3.5-flash-lite)"
+      },
+      "scan_scope": {
+        "has_iac_scope": true,
+        "has_any_scope": true,
+        "iac_files_scanned": 6,
+        "extended_files_scanned": 4,
+        "resource_count": 15,
+        "passed_checks": 96,
+        "failed_checks": 54,
+        "parsing_errors": 0,
+        "total_repo_files": 10,
+        "out_of_scope_files": 0
+      }
+    }
+  ]
+}

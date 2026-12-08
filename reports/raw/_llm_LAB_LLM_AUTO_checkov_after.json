@@ -1,0 +1,1117 @@
+[
+    {
+        "check_type": "terraform",
+        "results": {
+            "failed_checks": [
+                {
+                    "check_id": "CKV_AWS_300",
+                    "bc_check_id": null,
+                    "check_name": "Ensure S3 lifecycle configuration sets period for aborting failed uploads",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "rule"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            69,
+                            "resource \"aws_s3_bucket_lifecycle_configuration\" \"student_uploads\" {\n"
+                        ],
+                        [
+                            70,
+                            "  bucket = aws_s3_bucket.student_uploads.id\n"
+                        ],
+                        [
+                            71,
+                            "  rule {\n"
+                        ],
+                        [
+                            72,
+                            "    id     = \"expiration-rule\"\n"
+                        ],
+                        [
+                            73,
+                            "    status = \"Enabled\"\n"
+                        ],
+                        [
+                            74,
+                            "    expiration {\n"
+                        ],
+                        [
+                            75,
+                            "      days = 365\n"
+                        ],
+                        [
+                            76,
+                            "    }\n"
+                        ],
+                        [
+                            77,
+                            "  }\n"
+                        ],
+                        [
+                            78,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        69,
+                        78
+                    ],
+                    "resource": "aws_s3_bucket_lifecycle_configuration.student_uploads",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.S3AbortIncompleteUploads",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV2_AWS_62",
+                    "bc_check_id": null,
+                    "check_name": "Ensure S3 buckets should have event notifications enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "log_bucket": {
+                                    "__end_line__": 59,
+                                    "__start_line__": 57,
+                                    "bucket": [
+                                        "student-capstone-api-logs"
+                                    ],
+                                    "__address__": "aws_s3_bucket.log_bucket",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            57,
+                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                        ],
+                        [
+                            58,
+                            "  bucket = \"student-capstone-api-logs\"\n"
+                        ],
+                        [
+                            59,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        57,
+                        59
+                    ],
+                    "resource": "aws_s3_bucket.log_bucket",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV2_AWS_62",
+                    "bc_check_id": null,
+                    "check_name": "Ensure S3 buckets should have event notifications enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "replica": {
+                                    "__end_line__": 96,
+                                    "__start_line__": 94,
+                                    "bucket": [
+                                        "student-capstone-api-replica"
+                                    ],
+                                    "__address__": "aws_s3_bucket.replica",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            94,
+                            "resource \"aws_s3_bucket\" \"replica\" {\n"
+                        ],
+                        [
+                            95,
+                            "  bucket = \"student-capstone-api-replica\"\n"
+                        ],
+                        [
+                            96,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        94,
+                        96
+                    ],
+                    "resource": "aws_s3_bucket.replica",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV2_AWS_61",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that an S3 bucket has a lifecycle configuration",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "log_bucket": {
+                                    "__end_line__": 59,
+                                    "__start_line__": 57,
+                                    "bucket": [
+                                        "student-capstone-api-logs"
+                                    ],
+                                    "__address__": "aws_s3_bucket.log_bucket",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "lifecycle_rule",
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            57,
+                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                        ],
+                        [
+                            58,
+                            "  bucket = \"student-capstone-api-logs\"\n"
+                        ],
+                        [
+                            59,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        57,
+                        59
+                    ],
+                    "resource": "aws_s3_bucket.log_bucket",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV2_AWS_61",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that an S3 bucket has a lifecycle configuration",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "replica": {
+                                    "__end_line__": 96,
+                                    "__start_line__": 94,
+                                    "bucket": [
+                                        "student-capstone-api-replica"
+                                    ],
+                                    "__address__": "aws_s3_bucket.replica",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "lifecycle_rule",
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            94,
+                            "resource \"aws_s3_bucket\" \"replica\" {\n"
+                        ],
+                        [
+                            95,
+                            "  bucket = \"student-capstone-api-replica\"\n"
+                        ],
+                        [
+                            96,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        94,
+                        96
+                    ],
+                    "resource": "aws_s3_bucket.replica",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_18",
+                    "bc_check_id": null,
+                    "check_name": "Ensure the S3 bucket has access logging enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "replica": {
+                                    "__end_line__": 96,
+                                    "__start_line__": 94,
+                                    "bucket": [
+                                        "student-capstone-api-replica"
+                                    ],
+                                    "__address__": "aws_s3_bucket.replica",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "logging",
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            94,
+                            "resource \"aws_s3_bucket\" \"replica\" {\n"
+                        ],
+                        [
+                            95,
+                            "  bucket = \"student-capstone-api-replica\"\n"
+                        ],
+                        [
+                            96,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        94,
+                        96
+                    ],
+                    "resource": "aws_s3_bucket.replica",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_144",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that S3 bucket has cross-region replication enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "log_bucket": {
+                                    "__end_line__": 59,
+                                    "__start_line__": 57,
+                                    "bucket": [
+                                        "student-capstone-api-logs"
+                                    ],
+                                    "__address__": "aws_s3_bucket.log_bucket",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "replication_configuration/rules/*/status",
+                            "resource_type",
+                            "rule/*/status"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            57,
+                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                        ],
+                        [
+                            58,
+                            "  bucket = \"student-capstone-api-logs\"\n"
+                        ],
+                        [
+                            59,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        57,
+                        59
+                    ],
+                    "resource": "aws_s3_bucket.log_bucket",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_145",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that S3 buckets are encrypted with KMS by default",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "log_bucket": {
+                                    "__end_line__": 59,
+                                    "__start_line__": 57,
+                                    "bucket": [
+                                        "student-capstone-api-logs"
+                                    ],
+                                    "__address__": "aws_s3_bucket.log_bucket",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
+                            "rule/apply_server_side_encryption_by_default/sse_algorithm",
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            57,
+                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                        ],
+                        [
+                            58,
+                            "  bucket = \"student-capstone-api-logs\"\n"
+                        ],
+                        [
+                            59,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        57,
+                        59
+                    ],
+                    "resource": "aws_s3_bucket.log_bucket",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_145",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that S3 buckets are encrypted with KMS by default",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "replica": {
+                                    "__end_line__": 96,
+                                    "__start_line__": 94,
+                                    "bucket": [
+                                        "student-capstone-api-replica"
+                                    ],
+                                    "__address__": "aws_s3_bucket.replica",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
+                            "rule/apply_server_side_encryption_by_default/sse_algorithm",
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            94,
+                            "resource \"aws_s3_bucket\" \"replica\" {\n"
+                        ],
+                        [
+                            95,
+                            "  bucket = \"student-capstone-api-replica\"\n"
+                        ],
+                        [
+                            96,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        94,
+                        96
+                    ],
+                    "resource": "aws_s3_bucket.replica",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV2_AWS_6",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that S3 bucket has a Public Access block",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "replica": {
+                                    "__end_line__": 96,
+                                    "__start_line__": 94,
+                                    "bucket": [
+                                        "student-capstone-api-replica"
+                                    ],
+                                    "__address__": "aws_s3_bucket.replica",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "block_public_policy",
+                            "block_public_acls",
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            94,
+                            "resource \"aws_s3_bucket\" \"replica\" {\n"
+                        ],
+                        [
+                            95,
+                            "  bucket = \"student-capstone-api-replica\"\n"
+                        ],
+                        [
+                            96,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        94,
+                        96
+                    ],
+                    "resource": "aws_s3_bucket.replica",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_21",
+                    "bc_check_id": null,
+                    "check_name": "Ensure all data stored in the S3 bucket have versioning enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "log_bucket": {
+                                    "__end_line__": 59,
+                                    "__start_line__": 57,
+                                    "bucket": [
+                                        "student-capstone-api-logs"
+                                    ],
+                                    "__address__": "aws_s3_bucket.log_bucket",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "versioning/enabled",
+                            "resource_type",
+                            "versioning_configuration/status"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            57,
+                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                        ],
+                        [
+                            58,
+                            "  bucket = \"student-capstone-api-logs\"\n"
+                        ],
+                        [
+                            59,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        57,
+                        59
+                    ],
+                    "resource": "aws_s3_bucket.log_bucket",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                }
+            ]
+        },
+        "summary": {
+            "passed": 57,
+            "failed": 11,
+            "skipped": 0,
+            "parsing_errors": 0,
+            "resource_count": 18,
+            "checkov_version": "3.4.7"
+        }
+    },
+    {
+        "check_type": "kubernetes",
+        "results": {
+            "failed_checks": [
+                {
+                    "check_id": "CKV_K8S_35",
+                    "bc_check_id": null,
+                    "check_name": "Prefer using secrets as files over secrets as environment variables",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "spec/template/spec/containers/[0]/env/[0]/valueFrom/secretKeyRef"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            1,
+                            "apiVersion: apps/v1\n"
+                        ],
+                        [
+                            2,
+                            "kind: Deployment\n"
+                        ],
+                        [
+                            3,
+                            "metadata:\n"
+                        ],
+                        [
+                            4,
+                            "  name: student-portal-api\n"
+                        ],
+                        [
+                            5,
+                            "  namespace: production\n"
+                        ],
+                        [
+                            6,
+                            "  labels:\n"
+                        ],
+                        [
+                            7,
+                            "    app: student-portal-api\n"
+                        ],
+                        [
+                            8,
+                            "spec:\n"
+                        ],
+                        [
+                            9,
+                            "  replicas: 1\n"
+                        ],
+                        [
+                            10,
+                            "  selector:\n"
+                        ],
+                        [
+                            11,
+                            "    matchLabels:\n"
+                        ],
+                        [
+                            12,
+                            "      app: student-portal-api\n"
+                        ],
+                        [
+                            13,
+                            "  template:\n"
+                        ],
+                        [
+                            14,
+                            "    metadata:\n"
+                        ],
+                        [
+                            15,
+                            "      labels:\n"
+                        ],
+                        [
+                            16,
+                            "        app: student-portal-api\n"
+                        ],
+                        [
+                            17,
+                            "    spec:\n"
+                        ],
+                        [
+                            18,
+                            "      hostNetwork: false\n"
+                        ],
+                        [
+                            19,
+                            "      hostPID: false\n"
+                        ],
+                        [
+                            20,
+                            "      hostIPC: false\n"
+                        ],
+                        [
+                            21,
+                            "      automountServiceAccountToken: false\n"
+                        ],
+                        [
+                            22,
+                            "      securityContext:\n"
+                        ],
+                        [
+                            23,
+                            "        seccompProfile:\n"
+                        ],
+                        [
+                            24,
+                            "          type: RuntimeDefault\n"
+                        ],
+                        [
+                            25,
+                            "      containers:\n"
+                        ],
+                        [
+                            26,
+                            "        - name: student-portal-api\n"
+                        ],
+                        [
+                            27,
+                            "          image: student-portal-api@sha256:abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab\n"
+                        ],
+                        [
+                            28,
+                            "          imagePullPolicy: Always\n"
+                        ],
+                        [
+                            29,
+                            "          ports:\n"
+                        ],
+                        [
+                            30,
+                            "            - containerPort: 3000\n"
+                        ],
+                        [
+                            31,
+                            "          securityContext:\n"
+                        ],
+                        [
+                            32,
+                            "            privileged: false\n"
+                        ],
+                        [
+                            33,
+                            "            runAsNonRoot: true\n"
+                        ],
+                        [
+                            34,
+                            "            runAsUser: 10001\n"
+                        ],
+                        [
+                            35,
+                            "            allowPrivilegeEscalation: false\n"
+                        ],
+                        [
+                            36,
+                            "            readOnlyRootFilesystem: true\n"
+                        ],
+                        [
+                            37,
+                            "            capabilities:\n"
+                        ],
+                        [
+                            38,
+                            "              drop:\n"
+                        ],
+                        [
+                            39,
+                            "                - ALL\n"
+                        ],
+                        [
+                            40,
+                            "          resources:\n"
+                        ],
+                        [
+                            41,
+                            "            requests:\n"
+                        ],
+                        [
+                            42,
+                            "              cpu: 100m\n"
+                        ],
+                        [
+                            43,
+                            "              memory: 128Mi\n"
+                        ],
+                        [
+                            44,
+                            "            limits:\n"
+                        ],
+                        [
+                            45,
+                            "              cpu: 500m\n"
+                        ],
+                        [
+                            46,
+                            "              memory: 512Mi\n"
+                        ],
+                        [
+                            47,
+                            "          livenessProbe:\n"
+                        ],
+                        [
+                            48,
+                            "            httpGet:\n"
+                        ],
+                        [
+                            49,
+                            "              path: /healthz\n"
+                        ],
+                        [
+                            50,
+                            "              port: 3000\n"
+                        ],
+                        [
+                            51,
+                            "            initialDelaySeconds: 5\n"
+                        ],
+                        [
+                            52,
+                            "            periodSeconds: 10\n"
+                        ],
+                        [
+                            53,
+                            "          readinessProbe:\n"
+                        ],
+                        [
+                            54,
+                            "            httpGet:\n"
+                        ],
+                        [
+                            55,
+                            "              path: /ready\n"
+                        ],
+                        [
+                            56,
+                            "              port: 3000\n"
+                        ],
+                        [
+                            57,
+                            "            initialDelaySeconds: 5\n"
+                        ],
+                        [
+                            58,
+                            "            periodSeconds: 10\n"
+                        ],
+                        [
+                            59,
+                            "          env:\n"
+                        ],
+                        [
+                            60,
+                            "            - name: DB_PASSWORD\n"
+                        ],
+                        [
+                            61,
+                            "              valueFrom:\n"
+                        ],
+                        [
+                            62,
+                            "                secretKeyRef:\n"
+                        ],
+                        [
+                            63,
+                            "                  name: student-portal-secrets\n"
+                        ],
+                        [
+                            64,
+                            "                  key: db-password\n"
+                        ],
+                        [
+                            65,
+                            "            - name: JWT_SECRET\n"
+                        ],
+                        [
+                            66,
+                            "              valueFrom:\n"
+                        ],
+                        [
+                            67,
+                            "                secretKeyRef:\n"
+                        ],
+                        [
+                            68,
+                            "                  name: student-portal-secrets\n"
+                        ],
+                        [
+                            69,
+                            "                  key: jwt-secret\n"
+                        ],
+                        [
+                            70,
+                            "            - name: STRIPE_API_KEY\n"
+                        ],
+                        [
+                            71,
+                            "              valueFrom:\n"
+                        ],
+                        [
+                            72,
+                            "                secretKeyRef:\n"
+                        ],
+                        [
+                            73,
+                            "                  name: student-portal-secrets\n"
+                        ],
+                        [
+                            74,
+                            "                  key: stripe-api-key\n"
+                        ],
+                        [
+                            75,
+                            "---\n"
+                        ]
+                    ],
+                    "file_path": "/k8s\\deployment.yaml",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\k8s\\deployment.yaml",
+                    "repo_file_path": "/k8s/deployment.yaml",
+                    "file_line_range": [
+                        1,
+                        75
+                    ],
+                    "resource": "Deployment.production.student-portal-api",
+                    "evaluations": {},
+                    "check_class": "checkov.kubernetes.checks.resource.k8s.Secrets",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": null,
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": null
+                }
+            ]
+        },
+        "summary": {
+            "passed": 89,
+            "failed": 1,
+            "skipped": 0,
+            "parsing_errors": 0,
+            "resource_count": 4,
+            "checkov_version": "3.4.7"
+        }
+    },
+    {
+        "check_type": "dockerfile",
+        "results": {
+            "failed_checks": []
+        },
+        "summary": {
+            "passed": 43,
+            "failed": 0,
+            "skipped": 0,
+            "parsing_errors": 0,
+            "resource_count": 1,
+            "checkov_version": "3.4.7"
+        }
+    }
+]

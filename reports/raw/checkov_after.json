@@ -1,0 +1,774 @@
+[
+    {
+        "check_type": "terraform",
+        "results": {
+            "failed_checks": [
+                {
+                    "check_id": "CKV2_AWS_41",
+                    "bc_check_id": null,
+                    "check_name": "Ensure an IAM role is attached to EC2 instance",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_instance": {
+                                "api_server": {
+                                    "__end_line__": 154,
+                                    "__start_line__": 131,
+                                    "ami": [
+                                        "ami-0c55b159cbfafe1f0"
+                                    ],
+                                    "associate_public_ip_address": [
+                                        false
+                                    ],
+                                    "ebs_optimized": [
+                                        true
+                                    ],
+                                    "instance_type": [
+                                        "t3.micro"
+                                    ],
+                                    "metadata_options": [
+                                        {
+                                            "http_endpoint": [
+                                                "enabled"
+                                            ],
+                                            "http_tokens": [
+                                                "required"
+                                            ]
+                                        }
+                                    ],
+                                    "monitoring": [
+                                        true
+                                    ],
+                                    "root_block_device": [
+                                        {
+                                            "encrypted": [
+                                                true
+                                            ],
+                                            "kms_key_id": [
+                                                "aws_kms_key.api_secrets_kms.arn"
+                                            ],
+                                            "volume_size": [
+                                                20
+                                            ]
+                                        }
+                                    ],
+                                    "subnet_id": [
+                                        "subnet-0123456789abcdef0"
+                                    ],
+                                    "tags": [
+                                        {
+                                            "Name": "student-api-server"
+                                        }
+                                    ],
+                                    "vpc_security_group_ids": [
+                                        [
+                                            "aws_security_group.api_sg.id"
+                                        ]
+                                    ],
+                                    "__address__": "aws_instance.api_server",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "iam_instance_profile"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            131,
+                            "resource \"aws_instance\" \"api_server\" {\n"
+                        ],
+                        [
+                            132,
+                            "  ami                         = \"ami-0c55b159cbfafe1f0\"\n"
+                        ],
+                        [
+                            133,
+                            "  instance_type               = \"t3.micro\"\n"
+                        ],
+                        [
+                            134,
+                            "  subnet_id                   = var.private_subnet_id\n"
+                        ],
+                        [
+                            135,
+                            "  associate_public_ip_address = false\n"
+                        ],
+                        [
+                            136,
+                            "  ebs_optimized               = true\n"
+                        ],
+                        [
+                            137,
+                            "  monitoring                  = true\n"
+                        ],
+                        [
+                            138,
+                            "  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n"
+                        ],
+                        [
+                            139,
+                            "\n"
+                        ],
+                        [
+                            140,
+                            "  root_block_device {\n"
+                        ],
+                        [
+                            141,
+                            "    volume_size = 20\n"
+                        ],
+                        [
+                            142,
+                            "    encrypted   = true\n"
+                        ],
+                        [
+                            143,
+                            "    kms_key_id  = aws_kms_key.api_secrets_kms.arn\n"
+                        ],
+                        [
+                            144,
+                            "  }\n"
+                        ],
+                        [
+                            145,
+                            "\n"
+                        ],
+                        [
+                            146,
+                            "  metadata_options {\n"
+                        ],
+                        [
+                            147,
+                            "    http_endpoint = \"enabled\"\n"
+                        ],
+                        [
+                            148,
+                            "    http_tokens   = \"required\"\n"
+                        ],
+                        [
+                            149,
+                            "  }\n"
+                        ],
+                        [
+                            150,
+                            "\n"
+                        ],
+                        [
+                            151,
+                            "  tags = {\n"
+                        ],
+                        [
+                            152,
+                            "    Name = \"student-api-server\"\n"
+                        ],
+                        [
+                            153,
+                            "  }\n"
+                        ],
+                        [
+                            154,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        131,
+                        154
+                    ],
+                    "resource": "aws_instance.api_server",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": {
+                        "Name": "student-api-server"
+                    },
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV2_AWS_62",
+                    "bc_check_id": null,
+                    "check_name": "Ensure S3 buckets should have event notifications enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "student_uploads": {
+                                    "__end_line__": 54,
+                                    "__start_line__": 52,
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "resource_type"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            52,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
+                        ],
+                        [
+                            53,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
+                        ],
+                        [
+                            54,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        52,
+                        54
+                    ],
+                    "resource": "aws_s3_bucket.student_uploads",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_18",
+                    "bc_check_id": null,
+                    "check_name": "Ensure the S3 bucket has access logging enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "student_uploads": {
+                                    "__end_line__": 54,
+                                    "__start_line__": 52,
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "resource_type",
+                            "logging"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            52,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
+                        ],
+                        [
+                            53,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
+                        ],
+                        [
+                            54,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        52,
+                        54
+                    ],
+                    "resource": "aws_s3_bucket.student_uploads",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_144",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that S3 bucket has cross-region replication enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "student_uploads": {
+                                    "__end_line__": 54,
+                                    "__start_line__": 52,
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "resource_type",
+                            "replication_configuration/rules/*/status",
+                            "rule/*/status"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            52,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
+                        ],
+                        [
+                            53,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
+                        ],
+                        [
+                            54,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        52,
+                        54
+                    ],
+                    "resource": "aws_s3_bucket.student_uploads",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\terraform\\main.tf"
+                }
+            ]
+        },
+        "summary": {
+            "passed": 35,
+            "failed": 4,
+            "skipped": 0,
+            "parsing_errors": 0,
+            "resource_count": 10,
+            "checkov_version": "3.4.7"
+        }
+    },
+    {
+        "check_type": "kubernetes",
+        "results": {
+            "failed_checks": [
+                {
+                    "check_id": "CKV_K8S_35",
+                    "bc_check_id": null,
+                    "check_name": "Prefer using secrets as files over secrets as environment variables",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "spec/template/spec/containers/[0]/env/[0]/valueFrom/secretKeyRef"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            1,
+                            "apiVersion: apps/v1\n"
+                        ],
+                        [
+                            2,
+                            "kind: Deployment\n"
+                        ],
+                        [
+                            3,
+                            "metadata:\n"
+                        ],
+                        [
+                            4,
+                            "  name: student-portal-api\n"
+                        ],
+                        [
+                            5,
+                            "  namespace: student-portal\n"
+                        ],
+                        [
+                            6,
+                            "  labels:\n"
+                        ],
+                        [
+                            7,
+                            "    app: student-portal-api\n"
+                        ],
+                        [
+                            8,
+                            "spec:\n"
+                        ],
+                        [
+                            9,
+                            "  replicas: 2\n"
+                        ],
+                        [
+                            10,
+                            "  selector:\n"
+                        ],
+                        [
+                            11,
+                            "    matchLabels:\n"
+                        ],
+                        [
+                            12,
+                            "      app: student-portal-api\n"
+                        ],
+                        [
+                            13,
+                            "  template:\n"
+                        ],
+                        [
+                            14,
+                            "    metadata:\n"
+                        ],
+                        [
+                            15,
+                            "      labels:\n"
+                        ],
+                        [
+                            16,
+                            "        app: student-portal-api\n"
+                        ],
+                        [
+                            17,
+                            "    spec:\n"
+                        ],
+                        [
+                            18,
+                            "      automountServiceAccountToken: false\n"
+                        ],
+                        [
+                            19,
+                            "      hostNetwork: false\n"
+                        ],
+                        [
+                            20,
+                            "      hostPID: false\n"
+                        ],
+                        [
+                            21,
+                            "      hostIPC: false\n"
+                        ],
+                        [
+                            22,
+                            "      securityContext:\n"
+                        ],
+                        [
+                            23,
+                            "        runAsNonRoot: true\n"
+                        ],
+                        [
+                            24,
+                            "        runAsUser: 10001\n"
+                        ],
+                        [
+                            25,
+                            "        runAsGroup: 10001\n"
+                        ],
+                        [
+                            26,
+                            "        fsGroup: 10001\n"
+                        ],
+                        [
+                            27,
+                            "        seccompProfile:\n"
+                        ],
+                        [
+                            28,
+                            "          type: RuntimeDefault\n"
+                        ],
+                        [
+                            29,
+                            "      containers:\n"
+                        ],
+                        [
+                            30,
+                            "        - name: student-portal-api\n"
+                        ],
+                        [
+                            31,
+                            "          image: ghcr.io/student-team/book-portal-api:1.0.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n"
+                        ],
+                        [
+                            32,
+                            "          imagePullPolicy: Always\n"
+                        ],
+                        [
+                            33,
+                            "          ports:\n"
+                        ],
+                        [
+                            34,
+                            "            - containerPort: 3000\n"
+                        ],
+                        [
+                            35,
+                            "          securityContext:\n"
+                        ],
+                        [
+                            36,
+                            "            privileged: false\n"
+                        ],
+                        [
+                            37,
+                            "            runAsNonRoot: true\n"
+                        ],
+                        [
+                            38,
+                            "            runAsUser: 10001\n"
+                        ],
+                        [
+                            39,
+                            "            allowPrivilegeEscalation: false\n"
+                        ],
+                        [
+                            40,
+                            "            readOnlyRootFilesystem: true\n"
+                        ],
+                        [
+                            41,
+                            "            capabilities:\n"
+                        ],
+                        [
+                            42,
+                            "              drop:\n"
+                        ],
+                        [
+                            43,
+                            "                - ALL\n"
+                        ],
+                        [
+                            44,
+                            "          resources:\n"
+                        ],
+                        [
+                            45,
+                            "            requests:\n"
+                        ],
+                        [
+                            46,
+                            "              cpu: \"100m\"\n"
+                        ],
+                        [
+                            47,
+                            "              memory: \"128Mi\"\n"
+                        ],
+                        [
+                            48,
+                            "            limits:\n"
+                        ],
+                        [
+                            49,
+                            "              cpu: \"500m\"\n"
+                        ],
+                        [
+                            50,
+                            "              memory: \"256Mi\"\n"
+                        ],
+                        [
+                            51,
+                            "          livenessProbe:\n"
+                        ],
+                        [
+                            52,
+                            "            httpGet:\n"
+                        ],
+                        [
+                            53,
+                            "              path: /api/health\n"
+                        ],
+                        [
+                            54,
+                            "              port: 3000\n"
+                        ],
+                        [
+                            55,
+                            "            initialDelaySeconds: 10\n"
+                        ],
+                        [
+                            56,
+                            "            periodSeconds: 15\n"
+                        ],
+                        [
+                            57,
+                            "          readinessProbe:\n"
+                        ],
+                        [
+                            58,
+                            "            httpGet:\n"
+                        ],
+                        [
+                            59,
+                            "              path: /api/health\n"
+                        ],
+                        [
+                            60,
+                            "              port: 3000\n"
+                        ],
+                        [
+                            61,
+                            "            initialDelaySeconds: 5\n"
+                        ],
+                        [
+                            62,
+                            "            periodSeconds: 10\n"
+                        ],
+                        [
+                            63,
+                            "          env:\n"
+                        ],
+                        [
+                            64,
+                            "            - name: JWT_SECRET\n"
+                        ],
+                        [
+                            65,
+                            "              valueFrom:\n"
+                        ],
+                        [
+                            66,
+                            "                secretKeyRef:\n"
+                        ],
+                        [
+                            67,
+                            "                  name: student-portal-secrets\n"
+                        ],
+                        [
+                            68,
+                            "                  key: jwt-secret\n"
+                        ],
+                        [
+                            69,
+                            "            - name: GEMINI_API_KEY\n"
+                        ],
+                        [
+                            70,
+                            "              valueFrom:\n"
+                        ],
+                        [
+                            71,
+                            "                secretKeyRef:\n"
+                        ],
+                        [
+                            72,
+                            "                  name: student-portal-secrets\n"
+                        ],
+                        [
+                            73,
+                            "                  key: gemini-api-key\n"
+                        ],
+                        [
+                            74,
+                            "---\n"
+                        ]
+                    ],
+                    "file_path": "/k8s\\deployment.yaml",
+                    "file_abs_path": "D:\\iac-sec-remediation\\labs\\student-demo-secure\\k8s\\deployment.yaml",
+                    "repo_file_path": "/k8s/deployment.yaml",
+                    "file_line_range": [
+                        1,
+                        74
+                    ],
+                    "resource": "Deployment.student-portal.student-portal-api",
+                    "evaluations": {},
+                    "check_class": "checkov.kubernetes.checks.resource.k8s.Secrets",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": null,
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": null
+                }
+            ]
+        },
+        "summary": {
+            "passed": 89,
+            "failed": 1,
+            "skipped": 0,
+            "parsing_errors": 0,
+            "resource_count": 5,
+            "checkov_version": "3.4.7"
+        }
+    },
+    {
+        "check_type": "dockerfile",
+        "results": {
+            "failed_checks": []
+        },
+        "summary": {
+            "passed": 43,
+            "failed": 0,
+            "skipped": 0,
+            "parsing_errors": 0,
+            "resource_count": 1,
+            "checkov_version": "3.4.7"
+        }
+    }
+]

@@ -1,0 +1,1355 @@
+{
+  "summary_metrics": {
+    "repo_id": "LAB_VERIFY_REF",
+    "mode": "verify",
+    "timestamp": "2026-12-08T12:37:44.560811+00:00",
+    "total_before": 64,
+    "total_after": 5,
+    "total_applied_and_rescanned": 64,
+    "not_applied_count": 0,
+    "passed_rescan_count": 60,
+    "remaining_count": 4,
+    "new_after_count": 1,
+    "new_after_findings": [
+      {
+        "rule_id": "CKV_K8S_35",
+        "rule_name": "Prefer using secrets as files over secrets as environment variables",
+        "file_path": "k8s/deployment.yaml",
+        "line_start": 1,
+        "category": "Cấu hình bảo mật IaC khác"
+      }
+    ],
+    "rescan_pass_rate_percent": 93.75,
+    "by_category": {
+      "Mở cổng / Quyền truy cập quá rộng": {
+        "before": 19,
+        "applied": 19,
+        "passed": 19,
+        "remaining": 0,
+        "pass_rate_percent": 100.0
+      },
+      "Kho lưu trữ công khai": {
+        "before": 2,
+        "applied": 2,
+        "passed": 2,
+        "remaining": 0,
+        "pass_rate_percent": 100.0
+      },
+      "Bí mật ghi cứng trong mã": {
+        "before": 12,
+        "applied": 12,
+        "passed": 12,
+        "remaining": 0,
+        "pass_rate_percent": 100.0
+      },
+      "Cấu hình bảo mật IaC khác": {
+        "before": 31,
+        "applied": 31,
+        "passed": 27,
+        "remaining": 4,
+        "pass_rate_percent": 87.1
+      }
+    },
+    "project_name": "student-demo-vulnerable",
+    "tool_metadata": {
+      "checkov_version": "3.4.7",
+      "gitleaks_version": "8.30.1",
+      "llm_provider": "none",
+      "llm_model": "Không dùng (chỉ quét tĩnh)"
+    },
+    "scan_scope": {
+      "has_iac_scope": true,
+      "has_any_scope": true,
+      "iac_files_scanned": 6,
+      "extended_files_scanned": 4,
+      "resource_count": 15,
+      "passed_checks": 96,
+      "failed_checks": 54,
+      "parsing_errors": 0,
+      "total_repo_files": 10,
+      "out_of_scope_files": 0
+    }
+  },
+  "findings": [
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_23_L22",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_AWS_23",
+      "rule_name": "Ensure every security group and rule has a description",
+      "file_path": "terraform/main.tf",
+      "line_start": 22,
+      "line_end": 53,
+      "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_382_L22",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_AWS_382",
+      "rule_name": "Ensure no security groups allow egress from 0.0.0.0:0 to port -1",
+      "file_path": "terraform/main.tf",
+      "line_start": 22,
+      "line_end": 53,
+      "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_24_L22",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_AWS_24",
+      "rule_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22",
+      "file_path": "terraform/main.tf",
+      "line_start": 22,
+      "line_end": 53,
+      "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_260_L22",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_AWS_260",
+      "rule_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80",
+      "file_path": "terraform/main.tf",
+      "line_start": 22,
+      "line_end": 53,
+      "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_126_L56",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_AWS_126",
+      "rule_name": "Ensure that detailed monitoring is enabled for EC2 instances",
+      "file_path": "terraform/main.tf",
+      "line_start": 56,
+      "line_end": 75,
+      "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_135_L56",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_AWS_135",
+      "rule_name": "Ensure that EC2 is EBS optimized",
+      "file_path": "terraform/main.tf",
+      "line_start": 56,
+      "line_end": 75,
+      "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_88_L56",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_AWS_88",
+      "rule_name": "EC2 instance should not have public IP.",
+      "file_path": "terraform/main.tf",
+      "line_start": 56,
+      "line_end": 75,
+      "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_79_L56",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_AWS_79",
+      "rule_name": "Ensure Instance Metadata Service Version 1 is not enabled",
+      "file_path": "terraform/main.tf",
+      "line_start": 56,
+      "line_end": 75,
+      "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_8_L56",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_AWS_8",
+      "rule_name": "Ensure all data stored in the Launch configuration or instance Elastic Blocks Store is securely encrypted",
+      "file_path": "terraform/main.tf",
+      "line_start": 56,
+      "line_end": 75,
+      "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV2_AWS_41_L56",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV2_AWS_41",
+      "rule_name": "Ensure an IAM role is attached to EC2 instance",
+      "file_path": "terraform/main.tf",
+      "line_start": 56,
+      "line_end": 75,
+      "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "FAILED_STILL_PRESENT"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV2_AWS_62_L16",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV2_AWS_62",
+      "rule_name": "Ensure S3 buckets should have event notifications enabled",
+      "file_path": "terraform/main.tf",
+      "line_start": 16,
+      "line_end": 19,
+      "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "FAILED_STILL_PRESENT"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV2_AWS_6_L16",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Kho lưu trữ công khai",
+      "rule_id": "CKV2_AWS_6",
+      "rule_name": "Ensure that S3 bucket has a Public Access block",
+      "file_path": "terraform/main.tf",
+      "line_start": 16,
+      "line_end": 19,
+      "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV2_AWS_61_L16",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV2_AWS_61",
+      "rule_name": "Ensure that an S3 bucket has a lifecycle configuration",
+      "file_path": "terraform/main.tf",
+      "line_start": 16,
+      "line_end": 19,
+      "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_18_L16",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_AWS_18",
+      "rule_name": "Ensure the S3 bucket has access logging enabled",
+      "file_path": "terraform/main.tf",
+      "line_start": 16,
+      "line_end": 19,
+      "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "FAILED_STILL_PRESENT"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_144_L16",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_AWS_144",
+      "rule_name": "Ensure that S3 bucket has cross-region replication enabled",
+      "file_path": "terraform/main.tf",
+      "line_start": 16,
+      "line_end": 19,
+      "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "FAILED_STILL_PRESENT"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_21_L16",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_AWS_21",
+      "rule_name": "Ensure all data stored in the S3 bucket have versioning enabled",
+      "file_path": "terraform/main.tf",
+      "line_start": 16,
+      "line_end": 19,
+      "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_145_L16",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_AWS_145",
+      "rule_name": "Ensure that S3 buckets are encrypted with KMS by default",
+      "file_path": "terraform/main.tf",
+      "line_start": 16,
+      "line_end": 19,
+      "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_AWS_20_L16",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "terraform",
+      "category": "Kho lưu trữ công khai",
+      "rule_id": "CKV_AWS_20",
+      "rule_name": "S3 Bucket has an ACL defined which allows public READ access.",
+      "file_path": "terraform/main.tf",
+      "line_start": 16,
+      "line_end": 19,
+      "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_20_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_K8S_20",
+      "rule_name": "Containers should not run with allowPrivilegeEscalation",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_11_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_11",
+      "rule_name": "CPU limits should be set",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_10_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_10",
+      "rule_name": "CPU requests should be set",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_21_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_21",
+      "rule_name": "The default namespace should not be used",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_28_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_K8S_28",
+      "rule_name": "Minimize the admission of containers with the NET_RAW capability",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_43_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_43",
+      "rule_name": "Image should use digest",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_14_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_14",
+      "rule_name": "Image Tag should be fixed - not latest or blank",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_8_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_8",
+      "rule_name": "Liveness Probe Should be Configured",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_13_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_13",
+      "rule_name": "Memory limits should be set",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_12_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_12",
+      "rule_name": "Memory requests should be set",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_37_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_K8S_37",
+      "rule_name": "Minimize the admission of containers with capabilities assigned",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_29_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_29",
+      "rule_name": "Apply security context to your pods and containers",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_16_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_K8S_16",
+      "rule_name": "Container should not be privileged",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_9_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_9",
+      "rule_name": "Readiness Probe Should be Configured",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_22_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_22",
+      "rule_name": "Use read-only filesystem for containers where possible",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_23_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_K8S_23",
+      "rule_name": "Minimize the admission of root containers",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_40_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_K8S_40",
+      "rule_name": "Containers should run as a high UID to avoid host conflict",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_31_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_31",
+      "rule_name": "Ensure that the seccomp profile is set to docker/default or runtime/default",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_38_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_K8S_38",
+      "rule_name": "Ensure that Service Account Tokens are only mounted where necessary",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_19_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_19",
+      "rule_name": "Containers should not share the host network namespace",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_18_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_18",
+      "rule_name": "Containers should not share the host IPC namespace",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_17_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_17",
+      "rule_name": "Containers should not share the host process ID namespace",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_K8S_21_L40",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_K8S_21",
+      "rule_name": "The default namespace should not be used",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 40,
+      "line_end": 51,
+      "sanitized_code": "apiVersion: v1\nkind: Service\nmetadata:\n  name: student-portal-api-service\nspec:\n  type: LoadBalancer\n  selector:\n    app: student-portal-api\n  ports:\n    - protocol: TCP\n      port: 80\n      targetPort: 3000\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV2_K8S_6_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "kubernetes",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV2_K8S_6",
+      "rule_name": "Minimize the admission of pods which lack an associated NetworkPolicy",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 1,
+      "line_end": 39,
+      "sanitized_code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: student-portal-api\n  labels:\n    app: student-portal-api\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: student-portal-api\n  template:\n    metadata:\n      labels:\n        app: student-portal-api\n    spec:\n      hostNetwork: true\n      hostPID: true\n      hostIPC: true\n      automountServiceAccountToken: true\n      containers:\n        - name: student-portal-api\n          image: student-portal-api:latest\n          imagePullPolicy: Always\n          ports:\n            - containerPort: 3000\n          securityContext:\n            privileged: true\n            runAsUser: 0\n            allowPrivilegeEscalation: true\n            readOnlyRootFilesystem: false\n          env:\n            - name: DB_PASSWORD\n              value: \"<REDACTED_SECRET>\"\n            - name: JWT_SECRET\n              value: \"<REDACTED_SECRET>\"\n            - name: STRIPE_API_KEY\n              value: \"<REDACTED_API_KEY>\"\n---\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_DOCKER_7_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "dockerfile",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_DOCKER_7",
+      "rule_name": "Ensure the base image uses a non latest version tag",
+      "file_path": "Dockerfile",
+      "line_start": 1,
+      "line_end": 1,
+      "sanitized_code": "FROM node:latest\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_DOCKER_1_L7",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "dockerfile",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "CKV_DOCKER_1",
+      "rule_name": "Ensure port 22 is not exposed",
+      "file_path": "Dockerfile",
+      "line_start": 7,
+      "line_end": 7,
+      "sanitized_code": "EXPOSE 22 3000\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_DOCKER_8_L3",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "dockerfile",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_DOCKER_8",
+      "rule_name": "Ensure the last USER is not root",
+      "file_path": "Dockerfile",
+      "line_start": 3,
+      "line_end": 3,
+      "sanitized_code": "USER root\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_DOCKER_2_L1",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "dockerfile",
+      "category": "Cấu hình bảo mật IaC khác",
+      "rule_id": "CKV_DOCKER_2",
+      "rule_name": "Ensure that HEALTHCHECK instructions have been added to container images",
+      "file_path": "Dockerfile",
+      "line_start": 1,
+      "line_end": 8,
+      "sanitized_code": "FROM node:latest\nWORKDIR /usr/src/app\nUSER root\nCOPY app/package*.json ./\nRUN npm install\nCOPY app/ .\nEXPOSE 22 3000\nCMD [\"node\", \"server.js\"]",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_SECRET_2_L7",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "CKV_SECRET_2",
+      "rule_name": "AWS Access Key",
+      "file_path": ".env",
+      "line_start": 7,
+      "line_end": 8,
+      "sanitized_code": "AWS_ACCESS_KEY_ID=AKIAI**********\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_SECRET_2_L8",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "CKV_SECRET_2",
+      "rule_name": "AWS Access Key",
+      "file_path": ".env",
+      "line_start": 8,
+      "line_end": 9,
+      "sanitized_code": "AWS_SECRET_ACCESS_KEY=<REDACTED_SECRET>\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_SECRET_6_L6",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "CKV_SECRET_6",
+      "rule_name": "Base64 High Entropy String",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 6,
+      "line_end": 7,
+      "sanitized_code": "  jwtSecret: \"studen**********\",\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_SECRET_6_L7",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "CKV_SECRET_6",
+      "rule_name": "Base64 High Entropy String",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 7,
+      "line_end": 8,
+      "sanitized_code": "  geminiApiKey: \"AIzaSy**********\",\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_SECRET_6_L8",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "CKV_SECRET_6",
+      "rule_name": "Base64 High Entropy String",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 8,
+      "line_end": 9,
+      "sanitized_code": "  paymentGatewaySecret: \"pay_de**********\",\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_SECRET_6_L9",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "CKV_SECRET_6",
+      "rule_name": "Base64 High Entropy String",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 9,
+      "line_end": 10,
+      "sanitized_code": "  githubToken: \"ghp_12**********\",\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_SECRET_4_L10",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "CKV_SECRET_4",
+      "rule_name": "Basic Auth Credentials",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 10,
+      "line_end": 11,
+      "sanitized_code": "  databaseUrl: \"postgresql://dbadmin:Super**********@db.internal:5432/student_portal\",\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_CKV_SECRET_6_L32",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Checkov",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "CKV_SECRET_6",
+      "rule_name": "Base64 High Entropy String",
+      "file_path": "docker-compose.yml",
+      "line_start": 32,
+      "line_end": 33,
+      "sanitized_code": "      POSTGRES_PASSWORD:<REDACTED_SECRET>\n",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_stripe-access-token_L38",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Gitleaks",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "stripe-access-token",
+      "rule_name": "Found a Stripe Access Token, posing a risk to payment processing services and sensitive financial data.",
+      "file_path": "k8s/deployment.yaml",
+      "line_start": 38,
+      "line_end": 38,
+      "sanitized_code": "<REDACTED_API_KEY>\"",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_generic-api-key_L6",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Gitleaks",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "generic-api-key",
+      "rule_name": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 6,
+      "line_end": 6,
+      "sanitized_code": "jwtSecret: \"student_capstone_jwt_secret_2026\"",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_gcp-api-key_L7",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Gitleaks",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "gcp-api-key",
+      "rule_name": "Uncovered a GCP API key, which could lead to unauthorized access to Google Cloud services and data breaches.",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 7,
+      "line_end": 7,
+      "sanitized_code": "AIzaSyDummyLeakedKeyForThesisDemo123456\"",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_EXT_BIND_ALL_L3",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "ExtendedAppScanner",
+      "framework": "config",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "EXT_BIND_ALL",
+      "rule_name": "Ứng dụng lắng nghe mọi địa chỉ (0.0.0.0) hoặc mở CORS '*'",
+      "file_path": ".env",
+      "line_start": 3,
+      "line_end": 3,
+      "sanitized_code": "HOST=0.0.0.0",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_EXT_SSL_DISABLED_L44",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "ExtendedAppScanner",
+      "framework": "js",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "EXT_SSL_DISABLED",
+      "rule_name": "Tắt kiểm tra chứng chỉ bảo mật TLS/SSL (verify=False)",
+      "file_path": "app/server.js",
+      "line_start": 44,
+      "line_end": 44,
+      "sanitized_code": "const agent = new https.Agent({ rejectUnauthorized: false });",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_EXT_BIND_ALL_L48",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "ExtendedAppScanner",
+      "framework": "js",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "EXT_BIND_ALL",
+      "rule_name": "Ứng dụng lắng nghe mọi địa chỉ (0.0.0.0) hoặc mở CORS '*'",
+      "file_path": "app/server.js",
+      "line_start": 48,
+      "line_end": 48,
+      "sanitized_code": "app.listen(apiConfig.port, '0.0.0.0', () => {",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_EXT_BIND_ALL_L49",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "ExtendedAppScanner",
+      "framework": "js",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "EXT_BIND_ALL",
+      "rule_name": "Ứng dụng lắng nghe mọi địa chỉ (0.0.0.0) hoặc mở CORS '*'",
+      "file_path": "app/server.js",
+      "line_start": 49,
+      "line_end": 49,
+      "sanitized_code": "console.log(`Vulnerable API Server running on 0.0.0.0:${apiConfig.port}`);",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_EXT_BIND_ALL_L4",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "ExtendedAppScanner",
+      "framework": "js",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "EXT_BIND_ALL",
+      "rule_name": "Ứng dụng lắng nghe mọi địa chỉ (0.0.0.0) hoặc mở CORS '*'",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 4,
+      "line_end": 4,
+      "sanitized_code": "host: \"0.0.0.0\",",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_EXT_HARDCODED_SECRET_L10",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "ExtendedAppScanner",
+      "framework": "js",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "EXT_HARDCODED_SECRET",
+      "rule_name": "Nghi ngờ ghi cứng mật khẩu, secret key hoặc chuỗi kết nối DB chứa mật khẩu",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 10,
+      "line_end": 10,
+      "sanitized_code": "databaseUrl: \"postgresql://dbadmin:SuperSecretPassword123@db.internal:5432/student_portal\",",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_EXT_SSL_DISABLED_L12",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "ExtendedAppScanner",
+      "framework": "js",
+      "category": "Mở cổng / Quyền truy cập quá rộng",
+      "rule_id": "EXT_SSL_DISABLED",
+      "rule_name": "Tắt kiểm tra chứng chỉ bảo mật TLS/SSL (verify=False)",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 12,
+      "line_end": 12,
+      "sanitized_code": "rejectUnauthorized: false",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    }
+  ]
+}

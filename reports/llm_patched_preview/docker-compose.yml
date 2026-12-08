@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  api:
+    build: .
+    container_name: student-portal-api
+    privileged: true
+    network_mode: "host"
+    user: "0:0"
+    cap_add:
+      - ALL
+    ports:
+      - "0.0.0.0:3000:3000"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./app:/usr/src/app
+    environment:
+      - NODE_ENV=production
+      - DB_PASSWORD=${DB_PASSWORD}
+      - JWT_SECRET=${JWT_SECRET}
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+    depends_on:
+      - db
+
+  db:
+    image: postgres:latest
+    container_name: student-portal-db
+    ports:
+      - "0.0.0.0:5432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: student_portal
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+volumes:
+  db_data:

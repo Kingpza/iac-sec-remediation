@@ -3,7 +3,7 @@
 Hệ thống tự động hóa quy trình kiểm tra bảo mật mã hạ tầng (**Infrastructure as Code – IaC**) và phát hiện bí mật ghi cứng trong kho mã đồ án sinh viên theo chuỗi khép kín:
 
 ```text
-Thu nhận có đồng ý ─► Ẩn danh & Làm sạch bí mật ─► Quét tĩnh (Checkov + Gitleaks)
+Thu nhận có đồng ý ─► Ẩn danh & Làm sạch bí mật ─► Quét tĩnh (Checkov + tGitleaks)
         │                                                       │
         ▼                                                       ▼
 Tổng hợp thống kê ◄─ Quét lại kiểm chứng (Verify) ◄─ Sinh gợi ý sửa (Gemini API)
@@ -49,8 +49,7 @@ iac-sec-remediation/
 │   └── workflows/
 │       └── iac-security-scan.yml       # Workflow CI quét IaC và gọi Gemini API bằng GEMINI_API_KEY
 ├── labs/
-│   ├── LAB_GUIDE.md                    # Hướng dẫn thực hành bộ lab 4 bước
-│   ├── student-demo-vulnerable/        # Dự án mẫu chứa lỗi cấu hình cố ý (Terraform, K8s, Docker, Node.js)
+│   ├── student-demo-vulnerable/        # Dự án mẫu chứa lỗi cấu hình cố ý (Terraform, K8s, Docker, CI/CD, Secrets)
 │   └── student-demo-secure/            # Dự án mẫu tham chiếu đã gia cố bảo toàn đầy đủ tài nguyên
 ├── scripts/
 │   ├── pipeline.py                     # Lõi chuẩn hóa, ẩn danh, gọi Gemini API, verify & aggregate
@@ -74,11 +73,13 @@ iac-sec-remediation/
 Nếu bạn mới cài đặt **Visual Studio Code** trên máy tính mới, hãy thiết lập nhanh 2 phần sau để chỉnh sửa, kiểm tra cú pháp mã hạ tầng và chạy script mượt mà nhất:
 
 ### 1. Công cụ nền tảng hệ điều hành (bắt buộc trước khi dùng Terminal)
+
 - **Python (3.11 hoặc 3.12):** Tải từ `https://www.python.org/downloads/` *(trên Windows nhớ tick chọn **Add Python to PATH**)* hoặc cài qua lệnh dòng bên dưới.
 - **Git:** Tải từ `https://git-scm.com/downloads` (bắt buộc để dùng `git clone`, `git pull` và quản lý mã nguồn trong VS Code).
 - **Docker Desktop *(tùy chọn)*:** Tải từ `https://www.docker.com/products/docker-desktop/` nếu muốn mở dự án bằng **VS Code Dev Containers** (môi trường Linux cài sẵn toàn bộ công cụ giống hệt Codespaces).
 
 ### 2. Các VS Code Extensions khuyên cài (nhấn `Ctrl + Shift + X` để tìm hoặc cài nhanh 1 dòng lệnh)
+
 - **Python (`ms-python.python`):** Chạy/debug script Python và tự động nhận môi trường ảo `.venv`.
 - **YAML (`redhat.vscode-yaml`):** Đọc, tô sáng cú pháp và kiểm tra lỗi cấu trúc cho Kubernetes manifest và GitHub Actions workflow.
 - **HashiCorp Terraform (`hashicorp.terraform`):** Tô sáng cú pháp và kiểm tra các tệp hạ tầng `.tf`.
@@ -86,6 +87,7 @@ Nếu bạn mới cài đặt **Visual Studio Code** trên máy tính mới, hã
 - **Dev Containers (`ms-vscode-remote.remote-containers`):** *(Tùy chọn)* Mở trực tiếp dự án trong container cài sẵn Checkov & Gitleaks.
 
 **Lệnh cài nhanh toàn bộ VS Code Extensions trong Terminal VS Code (Windows / Linux / macOS):**
+
 ```bash
 code --install-extension ms-python.python redhat.vscode-yaml hashicorp.terraform ms-azuretools.vscode-docker ms-vscode-remote.remote-containers
 ```
@@ -112,6 +114,7 @@ code --install-extension ms-python.python redhat.vscode-yaml hashicorp.terraform
 > **Lưu ý:** Nếu chạy trên **GitHub Codespaces** hoặc **VS Code Dev Containers (Docker)**, hệ thống đã tự động cài sẵn 100% công cụ qua `.devcontainer/setup.sh` — bạn có thể bỏ qua phần cài đặt này và chuyển thẳng sang **Cách 1**. Các script Python lõi chỉ dùng thư viện chuẩn tích hợp sẵn của Python (không cần `requirements.txt`), chỉ cần cài `checkov`, `pyyaml` và `gitleaks`.
 
 ### Trên VS Code Windows (PowerShell)
+
 ```powershell
 # 1. Cài nền tảng Python 3.12 và Git (bỏ qua nếu máy đã cài sẵn):
 winget install Python.Python.3.12
@@ -127,9 +130,11 @@ python -m venv .venv
 pip install checkov pyyaml
 winget install Gitleaks.Gitleaks
 ```
+
 *(Sau khi cài `Gitleaks` lần đầu, tắt tab Terminal cũ và mở tab Terminal mới để Windows nhận biến môi trường `gitleaks`).*
 
 ### Trên VS Code Linux / WSL (Ubuntu / Debian — Bash)
+
 ```bash
 # 1. Cài Python, pip, git, curl:
 sudo apt update && sudo apt install -y python3 python3-venv python3-pip git curl
@@ -145,6 +150,7 @@ chmod +x scan_folder.sh scripts/*.sh
 ```
 
 ### Trên VS Code macOS (Terminal / Bash)
+
 ```bash
 # 1. Cài Python, Git, Gitleaks qua Homebrew:
 brew install python git gitleaks
@@ -161,16 +167,17 @@ chmod +x scan_folder.sh scripts/*.sh
 ## Cách 1: Chạy Trên GitHub Codespaces / Linux / macOS / WSL (Khuyên dùng khi Demo)
 
 ### 1.1. Chạy trọn bộ Demo 4 bước trên bộ mẫu có sẵn
+
 1. Mở repository trên GitHub → nhấn **Code → Codespaces → Create codespace on main**; chờ 1–2 phút để `.devcontainer/setup.sh` cài đặt tự động **Checkov** và **Gitleaks**.
-2. Dọn trạng thái cũ, cập nhật mã mới và chạy trọn bộ demo 4 bước (`[1/4]` Quét tĩnh → `[2/4]` Đối chiếu bộ chuẩn → `[3/4]` AI vá trên bản sao cô lập & quét lại kiểm chứng → `[4/4]` Tổng hợp báo cáo):
+2. Chạy trọn bộ demo 4 bước (`[1/4]` Quét tĩnh → `[2/4]` Đối chiếu bộ chuẩn → `[3/4]` AI vá trên bản sao cô lập & quét lại kiểm chứng → `[4/4]` Tổng hợp báo cáo):
    ```bash
-   git reset --hard && git clean -fdx
-   git pull
+   rm -rf reports
    export GEMINI_API_KEY="KEY_CUA_BAN"
    bash scripts/demo_codespaces.sh
    ```
 
 ### 1.2. Quét & tự động vá một dự án khác bên ngoài (không dùng bộ lab có sẵn)
+
 ```bash
 # Bước 1: Đưa dự án khác vào Codespaces (clone repo vào /tmp hoặc kéo thả thư mục vào thanh Explorer)
 git clone https://github.com/ten-user/ten-du-an.git /tmp/du-an-khac
@@ -186,27 +193,18 @@ python3 scripts/llm_remediate_and_verify.py --source /tmp/du-an-khac --out-works
 bash scripts/aggregate_reports.sh
 ```
 
-### 1.3. Lệnh dọn dẹp báo cáo tạm & khôi phục tệp
-```bash
-# Xóa sạch toàn bộ báo cáo tạm để đưa kho mã về nguyên bản:
-git reset --hard && git clean -fdx
-
-# Khôi phục riêng scan_folder.sh nếu báo xung đột khi pull:
-git checkout -- scan_folder.sh && git pull
-```
-
 ---
 
 ## Cách 2: Chạy Trên VS Code & Windows (PowerShell / CMD / File Explorer / Dev Container)
 
-> **Lưu ý môi trường:** Chạy trên VS Code cục bộ (ổ cứng máy cá nhân) hoàn toàn độc lập, không ảnh hưởng tới dữ liệu đang mở trên GitHub Codespaces trừ khi bạn kết nối từ xa qua extension *GitHub Codespaces* hoặc đồng bộ bằng `git push`/`git pull`.
+> **Lưu ý môi trường:** Chạy trên VS Code cục bộ (ổ cứng máy cá nhân) hoàn toàn độc lập, không ảnh hưởng tới dữ liệu đang mở trên GitHub Codespaces trừ khi bạn kết nối từ xa qua extension *GitHub Codespaces* hoặc đồng bộ bằng `git push`/`git pull`. Các script `.bat` đã bật sẵn `chcp 65001` và `PYTHONUTF8=1` để đọc trọn vẹn chú thích tiếng Việt có dấu.
 
 ### 2.1. Chạy trên VS Code Terminal (Windows PowerShell)
-1. Mở thư mục dự án trong VS Code (**File → Open Folder...** → chọn `iac-sec-remediation`) và mở Terminal tích hợp bằng phím tắt `` Ctrl + ` `` (đảm bảo đã cài công cụ ở mục **Lệnh Tải Mã Nguồn & Cài Đặt Công Cụ** phía trên).
+
+1. Mở thư mục dự án trong VS Code (**File → Open Folder...** → chọn `iac-sec-remediation`) và mở Terminal tích hợp bằng phím tắt ``Ctrl + ` `` (đảm bảo đã cài công cụ ở mục **Lệnh Tải Mã Nguồn & Cài Đặt Công Cụ** phía trên).
 2. **Chạy trọn bộ Demo 4 bước trên bộ mẫu:**
    ```powershell
-   git reset --hard; git clean -fdx
-   git pull
+   Remove-Item -Recurse -Force reports -ErrorAction SilentlyContinue
    $env:GEMINI_API_KEY="KEY_CUA_BAN"
    .\scripts\demo_windows.bat
    ```
@@ -219,12 +217,9 @@ git checkout -- scan_folder.sh && git pull
    # Bước 2 (Tùy chọn): Cho AI tự động vá trên bản sao cô lập & quét lại kiểm chứng
    python scripts\llm_remediate_and_verify.py --source "D:\duong\dan\du-an-khac" --out-workspace reports/llm_patched_preview --repo-id DU_AN_MOI
    ```
-4. **Dọn sạch toàn bộ báo cáo tạm trên PowerShell:**
-   ```powershell
-   git reset --hard; git clean -fdx
-   ```
 
 ### 2.2. Các cách chạy nhanh khác trên Windows & VS Code
+
 - **Windows File Explorer (Không cần gõ lệnh):** Kéo thả trực tiếp thư mục dự án cần kiểm tra vào biểu tượng tệp `scan_folder.bat`.
 - **Windows Command Prompt (`cmd.exe`):**
   ```cmd
@@ -236,16 +231,58 @@ git checkout -- scan_folder.sh && git pull
 
 ---
 
+## Quy Tắc Xóa Kết Quả Chạy Thử & Dọn Dẹp Git (Tránh Mất Tệp Mới Chỉnh Sửa)
+
+Chọn đúng lệnh xóa tùy theo tình huống để không vô tình xóa mất bộ dự án mẫu mới thay trong `labs/` hoặc các tệp đang sửa cục bộ:
+
+### Trường hợp A — Chỉ xóa kết quả báo cáo cũ (`reports/`) để chạy lại demo *(Khuyên dùng)*
+
+An toàn tuyệt đối cho mã nguồn: chỉ xóa thư mục `reports/` sinh ra từ lần chạy trước, **giữ nguyên 100%** các thay đổi bạn vừa sửa trong `labs/`, `scripts/` hoặc `README.md` chưa đẩy lên GitHub.
+
+- **Windows PowerShell:**
+  ```powershell
+  Remove-Item -Recurse -Force reports -ErrorAction SilentlyContinue
+  ```
+- **GitHub Codespaces / Linux / macOS (Bash):**
+  ```bash
+  rm -rf reports
+  ```
+
+### Trường hợp B — Lưu và đẩy thay đổi mới lên GitHub (trước khi dùng `git reset`)
+
+```powershell
+git add .; git commit -m "Update"; git push origin main
+```
+
+### Trường hợp C — Đưa toàn bộ kho mã về đúng bản gốc trên GitHub
+
+> **Cảnh báo:** Lệnh dưới đây sẽ **xóa vĩnh viễn mọi chỉnh sửa cục bộ chưa commit/push** (bao gồm cả bộ `labs/` mới nếu bạn chưa chạy Trường hợp B). Chỉ dùng khi muốn hủy toàn bộ thay đổi trên máy và tải lại bản chuẩn từ GitHub.
+
+- **Windows PowerShell:**
+  ```powershell
+  git reset --hard; git clean -fdx; git pull
+  ```
+- **GitHub Codespaces / Linux / macOS (Bash):**
+  ```bash
+  git reset --hard && git clean -fdx && git pull
+  ```
+
+---
+
 ## Cách 3: Chạy Tự Động Trên GitHub Actions (CI/CD — RQ4)
 
 ### 3.1. Chạy trực tiếp trên kho mã này
+
 Thêm secret `GEMINI_API_KEY` vào **Settings → Secrets and variables → Actions** (nếu muốn bật AI; nếu không có, hệ thống vẫn chạy quét tĩnh ổn định ở chế độ không dùng LLM):
+
 - Vào tab **Actions → Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục → Run workflow**.
 - Chọn `target_dir` (mặc định `labs/student-demo-vulnerable`), `after_dir` (mặc định `labs/student-demo-secure`), `llm_provider: auto`, `llm_model: gemini-2.5-flash-lite` và nhấn **Run workflow**.
 - Xem báo cáo trực tiếp tại mục **Summary** (kèm khối **Nhật ký thực thi GitHub Actions (RQ4)** ghi nhận `Run ID`, cấu hình và thời gian chạy tính bằng giây) hoặc tải bộ báo cáo tại **Artifacts** (`iac-security-audit-reports`).
 
 ### 3.2. Nhúng Action vào một kho mã đồ án sinh viên khác
+
 Tạo tệp `.github/workflows/check-iac.yml` trong kho mã đồ án bất kỳ để gọi trực tiếp Action của đề tài:
+
 ```yaml
 name: Kiem tra bao mat ma ha tang IaC
 on: [push, pull_request, workflow_dispatch]
@@ -295,13 +332,13 @@ python3 scripts/pipeline.py --mode aggregate --aggregate-dir reports/repos --out
 - **Xem bảng biểu trực quan:** Mở các tệp `.md` trong thư mục `reports/` và nhấn tổ hợp phím **`Ctrl + Shift + V`** (Markdown Preview).
 - **So sánh mã gốc vs mã AI đã vá:** Chuột phải tệp gốc (ví dụ trong `labs/student-demo-vulnerable/`) → **Select for Compare** → chuột phải tệp tương ứng trong `reports/llm_patched_preview/` → **Compare with Selected**.
 
-| STT | Tệp / Thư mục đầu ra | Nội dung trình bày khi demo |
-| :-: | :--- | :--- |
-| 1 | `reports/SUMMARY_REPORT.md` | Danh sách lỗi phát hiện được (Checkov + Gitleaks) và gợi ý sửa chi tiết từ Gemini API. |
-| 2 | `reports/LAB_VERIFY_REPORT.md` | Đối chiếu bộ mẫu lỗi (`student-demo-vulnerable`) vs bộ chuẩn (`student-demo-secure`). |
-| 3 | `reports/LLM_VERIFICATION_REPORT.md` | Kết quả AI tự động vá trên bản sao cô lập & đo tỷ lệ vượt quét lại kiểm chứng. |
-| 4 | `reports/AGGREGATE_SUMMARY.md` | Bảng tổng hợp thống kê khi quét nhiều kho mã đồ án sinh viên. |
-| 5 | `reports/llm_patched_preview/` | Thư mục chứa mã nguồn đã được AI tự động vá (giữ nguyên vẹn mã nguồn gốc). |
+| STT | Tệp / Thư mục đầu ra              | Nội dung trình bày khi demo                                                                      |
+| :-: | :------------------------------------- | :-------------------------------------------------------------------------------------------------- |
+|  1  | `reports/SUMMARY_REPORT.md`          | Danh sách lỗi phát hiện được (Checkov + Gitleaks) và gợi ý sửa chi tiết từ Gemini API. |
+|  2  | `reports/LAB_VERIFY_REPORT.md`       | Đối chiếu bộ mẫu lỗi (`student-demo-vulnerable`) vs bộ chuẩn (`student-demo-secure`).   |
+|  3  | `reports/LLM_VERIFICATION_REPORT.md` | Kết quả AI tự động vá trên bản sao cô lập & đo tỷ lệ vượt quét lại kiểm chứng.   |
+|  4  | `reports/AGGREGATE_SUMMARY.md`       | Bảng tổng hợp thống kê khi quét nhiều kho mã đồ án sinh viên.                           |
+|  5  | `reports/llm_patched_preview/`       | Thư mục chứa mã nguồn đã được AI tự động vá (giữ nguyên vẹn mã nguồn gốc).      |
 
 ---
 
@@ -329,20 +366,20 @@ $$
 
 ### Biểu mẫu đánh giá thủ công mẫu gợi ý (RQ3)
 
-| STT | Mã Finding (`finding_id`) | Quy tắc (`rule_id`) | Nhóm lỗi | Đúng bảo mật (0–2) | Khả thi / Giữ chức năng (0–2) | Không tạo lỗi mới (Có/Không) | Vượt quét lại | Nghi ngờ dương tính giả / Ghi chú |
-| :-: | :--- | :--- | :--- | :-: | :-: | :-: | :-: | :--- |
-| 1 | `...` | `CKV_AWS_24` | Mở cổng / Quyền truy cập quá rộng | - | - | - | - | - |
-| 2 | `...` | `CKV_AWS_20` | Kho lưu trữ công khai | - | - | - | - | - |
-| 3 | `...` | `CKV_SECRET_2` | Bí mật ghi cứng trong mã | - | - | - | - | - |
+| STT | Mã Finding (`finding_id`) | Quy tắc (`rule_id`) | Nhóm lỗi                              | Đúng bảo mật (0–2) | Khả thi / Giữ chức năng (0–2) | Không tạo lỗi mới (Có/Không) | Vượt quét lại | Nghi ngờ dương tính giả / Ghi chú |
+| :-: | :--------------------------- | :--------------------- | :-------------------------------------- | :---------------------: | :--------------------------------: | :--------------------------------: | :---------------: | :-------------------------------------- |
+|  1  | `...`                      | `CKV_AWS_24`         | Mở cổng / Quyền truy cập quá rộng |            -            |                 -                 |                 -                 |         -         | -                                       |
+|  2  | `...`                      | `CKV_AWS_20`         | Kho lưu trữ công khai                |            -            |                 -                 |                 -                 |         -         | -                                       |
+|  3  | `...`                      | `CKV_SECRET_2`       | Bí mật ghi cứng trong mã            |            -            |                 -                 |                 -                 |         -         | -                                       |
 
 ### Bảng đối chiếu Câu hỏi nghiên cứu (RQ1–RQ4) với sản phẩm đầu ra
 
-| Câu hỏi nghiên cứu | Thành phần / Script thực hiện | Đầu ra phục vụ báo cáo |
-| :--- | :--- | :--- |
-| **RQ1** (Phân bố nhóm lỗi trong tập khảo sát) | `scripts/prepare_student_repos.py`, `scripts/pipeline.py --mode aggregate` | `reports/AGGREGATE_SUMMARY.md`, `reports/aggregate_report.json` |
-| **RQ2** (Tỷ lệ gợi ý LLM vượt quét lại) | `scripts/llm_remediate_and_verify.py`, `scripts/pipeline.py --mode verify` | `reports/LLM_VERIFICATION_REPORT.md`, `reports/LAB_VERIFY_REPORT.md` |
-| **RQ3** (Đánh giá thủ công tính đúng & khả thi) | Đối chiếu `reports/SUMMARY_REPORT.md` với `reports/llm_patched_preview/` | Bảng chấm thủ công theo biểu mẫu RQ3 ở trên |
-| **RQ4** (Tích hợp & lặp lại trên GitHub Actions) | `.github/actions/iac-sec-scan/action.yml`, `.github/workflows/iac-security-scan.yml` | GitHub Actions **Summary** (kèm thời gian chạy) & **Artifacts** |
+| Câu hỏi nghiên cứu                                         | Thành phần / Script thực hiện                                                        | Đầu ra phục vụ báo cáo                                                   |
+| :------------------------------------------------------------- | :--------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------- |
+| **RQ1** (Phân bố nhóm lỗi trong tập khảo sát)     | `scripts/prepare_student_repos.py`, `scripts/pipeline.py --mode aggregate`           | `reports/AGGREGATE_SUMMARY.md`, `reports/aggregate_report.json`            |
+| **RQ2** (Tỷ lệ gợi ý LLM vượt quét lại)          | `scripts/llm_remediate_and_verify.py`, `scripts/pipeline.py --mode verify`           | `reports/LLM_VERIFICATION_REPORT.md`, `reports/LAB_VERIFY_REPORT.md`       |
+| **RQ3** (Đánh giá thủ công tính đúng & khả thi) | Đối chiếu `reports/SUMMARY_REPORT.md` với `reports/llm_patched_preview/`         | Bảng chấm thủ công theo biểu mẫu RQ3 ở trên                            |
+| **RQ4** (Tích hợp & lặp lại trên GitHub Actions)    | `.github/actions/iac-sec-scan/action.yml`, `.github/workflows/iac-security-scan.yml` | GitHub Actions **Summary** (kèm thời gian chạy) & **Artifacts** |
 
 ---
 

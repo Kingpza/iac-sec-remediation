@@ -4,54 +4,144 @@
         "results": {
             "failed_checks": [
                 {
-                    "check_id": "CKV_AWS_300",
+                    "check_id": "CKV_AWS_23",
                     "bc_check_id": null,
-                    "check_name": "Ensure S3 lifecycle configuration sets period for aborting failed uploads",
+                    "check_name": "Ensure every security group and rule has a description",
                     "check_result": {
                         "result": "FAILED",
                         "evaluated_keys": [
-                            "rule"
+                            "description",
+                            "egress/[0]",
+                            "ingress/[0]"
                         ]
                     },
                     "code_block": [
                         [
-                            69,
-                            "resource \"aws_s3_bucket_lifecycle_configuration\" \"student_uploads\" {\n"
+                            22,
+                            "resource \"aws_security_group\" \"api_sg\" {\n"
                         ],
                         [
-                            70,
-                            "  bucket = aws_s3_bucket.student_uploads.id\n"
+                            23,
+                            "  name        = \"student-api-sg\"\n"
                         ],
                         [
-                            71,
-                            "  rule {\n"
+                            24,
+                            "  description = \"Insecure open security group for student API\"\n"
                         ],
                         [
-                            72,
-                            "    id     = \"expiration-rule\"\n"
+                            25,
+                            "\n"
                         ],
                         [
-                            73,
-                            "    status = \"Enabled\"\n"
+                            26,
+                            "  ingress {\n"
                         ],
                         [
-                            74,
-                            "    expiration {\n"
+                            27,
+                            "    from_port   = 22\n"
                         ],
                         [
-                            75,
-                            "      days = 365\n"
+                            28,
+                            "    to_port     = 22\n"
                         ],
                         [
-                            76,
-                            "    }\n"
+                            29,
+                            "    protocol    = \"tcp\"\n"
                         ],
                         [
-                            77,
+                            30,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            31,
                             "  }\n"
                         ],
                         [
-                            78,
+                            32,
+                            "\n"
+                        ],
+                        [
+                            33,
+                            "  ingress {\n"
+                        ],
+                        [
+                            34,
+                            "    from_port   = 5432\n"
+                        ],
+                        [
+                            35,
+                            "    to_port     = 5432\n"
+                        ],
+                        [
+                            36,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            37,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            38,
+                            "  }\n"
+                        ],
+                        [
+                            39,
+                            "\n"
+                        ],
+                        [
+                            40,
+                            "  ingress {\n"
+                        ],
+                        [
+                            41,
+                            "    from_port   = 80\n"
+                        ],
+                        [
+                            42,
+                            "    to_port     = 80\n"
+                        ],
+                        [
+                            43,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            44,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            45,
+                            "  }\n"
+                        ],
+                        [
+                            46,
+                            "\n"
+                        ],
+                        [
+                            47,
+                            "  egress {\n"
+                        ],
+                        [
+                            48,
+                            "    from_port   = 0\n"
+                        ],
+                        [
+                            49,
+                            "    to_port     = 0\n"
+                        ],
+                        [
+                            50,
+                            "    protocol    = \"-1\"\n"
+                        ],
+                        [
+                            51,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            52,
+                            "  }\n"
+                        ],
+                        [
+                            53,
                             "}\n"
                         ]
                     ],
@@ -59,12 +149,12 @@
                     "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
                     "repo_file_path": "/terraform/main.tf",
                     "file_line_range": [
-                        69,
-                        78
+                        22,
+                        53
                     ],
-                    "resource": "aws_s3_bucket_lifecycle_configuration.student_uploads",
+                    "resource": "aws_security_group.api_sg",
                     "evaluations": null,
-                    "check_class": "checkov.terraform.checks.resource.aws.S3AbortIncompleteUploads",
+                    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupRuleDescription",
                     "fixed_definition": null,
                     "entity_tags": null,
                     "caller_file_path": null,
@@ -83,39 +173,145 @@
                     "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
                 },
                 {
-                    "check_id": "CKV2_AWS_62",
+                    "check_id": "CKV_AWS_382",
                     "bc_check_id": null,
-                    "check_name": "Ensure S3 buckets should have event notifications enabled",
+                    "check_name": "Ensure no security groups allow egress from 0.0.0.0:0 to port -1",
                     "check_result": {
                         "result": "FAILED",
-                        "entity": {
-                            "aws_s3_bucket": {
-                                "log_bucket": {
-                                    "__end_line__": 59,
-                                    "__start_line__": 57,
-                                    "bucket": [
-                                        "student-capstone-api-logs"
-                                    ],
-                                    "__address__": "aws_s3_bucket.log_bucket",
-                                    "__provider_address__": "aws.default"
-                                }
-                            }
-                        },
                         "evaluated_keys": [
-                            "resource_type"
+                            "egress/[0]/from_port",
+                            "egress/[0]/to_port",
+                            "egress/[0]/cidr_blocks",
+                            "egress/[0]/ipv6_cidr_blocks"
                         ]
                     },
                     "code_block": [
                         [
-                            57,
-                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                            22,
+                            "resource \"aws_security_group\" \"api_sg\" {\n"
                         ],
                         [
-                            58,
-                            "  bucket = \"student-capstone-api-logs\"\n"
+                            23,
+                            "  name        = \"student-api-sg\"\n"
                         ],
                         [
-                            59,
+                            24,
+                            "  description = \"Insecure open security group for student API\"\n"
+                        ],
+                        [
+                            25,
+                            "\n"
+                        ],
+                        [
+                            26,
+                            "  ingress {\n"
+                        ],
+                        [
+                            27,
+                            "    from_port   = 22\n"
+                        ],
+                        [
+                            28,
+                            "    to_port     = 22\n"
+                        ],
+                        [
+                            29,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            30,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            31,
+                            "  }\n"
+                        ],
+                        [
+                            32,
+                            "\n"
+                        ],
+                        [
+                            33,
+                            "  ingress {\n"
+                        ],
+                        [
+                            34,
+                            "    from_port   = 5432\n"
+                        ],
+                        [
+                            35,
+                            "    to_port     = 5432\n"
+                        ],
+                        [
+                            36,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            37,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            38,
+                            "  }\n"
+                        ],
+                        [
+                            39,
+                            "\n"
+                        ],
+                        [
+                            40,
+                            "  ingress {\n"
+                        ],
+                        [
+                            41,
+                            "    from_port   = 80\n"
+                        ],
+                        [
+                            42,
+                            "    to_port     = 80\n"
+                        ],
+                        [
+                            43,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            44,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            45,
+                            "  }\n"
+                        ],
+                        [
+                            46,
+                            "\n"
+                        ],
+                        [
+                            47,
+                            "  egress {\n"
+                        ],
+                        [
+                            48,
+                            "    from_port   = 0\n"
+                        ],
+                        [
+                            49,
+                            "    to_port     = 0\n"
+                        ],
+                        [
+                            50,
+                            "    protocol    = \"-1\"\n"
+                        ],
+                        [
+                            51,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            52,
+                            "  }\n"
+                        ],
+                        [
+                            53,
                             "}\n"
                         ]
                     ],
@@ -123,10 +319,1199 @@
                     "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
                     "repo_file_path": "/terraform/main.tf",
                     "file_line_range": [
-                        57,
-                        59
+                        22,
+                        53
                     ],
-                    "resource": "aws_s3_bucket.log_bucket",
+                    "resource": "aws_security_group.api_sg",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedEgressAny",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_24",
+                    "bc_check_id": null,
+                    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 22",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "ingress/[0]/from_port",
+                            "ingress/[0]/to_port",
+                            "ingress/[0]/cidr_blocks",
+                            "ingress/[0]/ipv6_cidr_blocks"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            22,
+                            "resource \"aws_security_group\" \"api_sg\" {\n"
+                        ],
+                        [
+                            23,
+                            "  name        = \"student-api-sg\"\n"
+                        ],
+                        [
+                            24,
+                            "  description = \"Insecure open security group for student API\"\n"
+                        ],
+                        [
+                            25,
+                            "\n"
+                        ],
+                        [
+                            26,
+                            "  ingress {\n"
+                        ],
+                        [
+                            27,
+                            "    from_port   = 22\n"
+                        ],
+                        [
+                            28,
+                            "    to_port     = 22\n"
+                        ],
+                        [
+                            29,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            30,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            31,
+                            "  }\n"
+                        ],
+                        [
+                            32,
+                            "\n"
+                        ],
+                        [
+                            33,
+                            "  ingress {\n"
+                        ],
+                        [
+                            34,
+                            "    from_port   = 5432\n"
+                        ],
+                        [
+                            35,
+                            "    to_port     = 5432\n"
+                        ],
+                        [
+                            36,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            37,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            38,
+                            "  }\n"
+                        ],
+                        [
+                            39,
+                            "\n"
+                        ],
+                        [
+                            40,
+                            "  ingress {\n"
+                        ],
+                        [
+                            41,
+                            "    from_port   = 80\n"
+                        ],
+                        [
+                            42,
+                            "    to_port     = 80\n"
+                        ],
+                        [
+                            43,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            44,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            45,
+                            "  }\n"
+                        ],
+                        [
+                            46,
+                            "\n"
+                        ],
+                        [
+                            47,
+                            "  egress {\n"
+                        ],
+                        [
+                            48,
+                            "    from_port   = 0\n"
+                        ],
+                        [
+                            49,
+                            "    to_port     = 0\n"
+                        ],
+                        [
+                            50,
+                            "    protocol    = \"-1\"\n"
+                        ],
+                        [
+                            51,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            52,
+                            "  }\n"
+                        ],
+                        [
+                            53,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        22,
+                        53
+                    ],
+                    "resource": "aws_security_group.api_sg",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngress22",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_260",
+                    "bc_check_id": null,
+                    "check_name": "Ensure no security groups allow ingress from 0.0.0.0:0 to port 80",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "ingress/[2]/from_port",
+                            "ingress/[2]/to_port",
+                            "ingress/[2]/cidr_blocks",
+                            "ingress/[2]/ipv6_cidr_blocks"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            22,
+                            "resource \"aws_security_group\" \"api_sg\" {\n"
+                        ],
+                        [
+                            23,
+                            "  name        = \"student-api-sg\"\n"
+                        ],
+                        [
+                            24,
+                            "  description = \"Insecure open security group for student API\"\n"
+                        ],
+                        [
+                            25,
+                            "\n"
+                        ],
+                        [
+                            26,
+                            "  ingress {\n"
+                        ],
+                        [
+                            27,
+                            "    from_port   = 22\n"
+                        ],
+                        [
+                            28,
+                            "    to_port     = 22\n"
+                        ],
+                        [
+                            29,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            30,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            31,
+                            "  }\n"
+                        ],
+                        [
+                            32,
+                            "\n"
+                        ],
+                        [
+                            33,
+                            "  ingress {\n"
+                        ],
+                        [
+                            34,
+                            "    from_port   = 5432\n"
+                        ],
+                        [
+                            35,
+                            "    to_port     = 5432\n"
+                        ],
+                        [
+                            36,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            37,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            38,
+                            "  }\n"
+                        ],
+                        [
+                            39,
+                            "\n"
+                        ],
+                        [
+                            40,
+                            "  ingress {\n"
+                        ],
+                        [
+                            41,
+                            "    from_port   = 80\n"
+                        ],
+                        [
+                            42,
+                            "    to_port     = 80\n"
+                        ],
+                        [
+                            43,
+                            "    protocol    = \"tcp\"\n"
+                        ],
+                        [
+                            44,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            45,
+                            "  }\n"
+                        ],
+                        [
+                            46,
+                            "\n"
+                        ],
+                        [
+                            47,
+                            "  egress {\n"
+                        ],
+                        [
+                            48,
+                            "    from_port   = 0\n"
+                        ],
+                        [
+                            49,
+                            "    to_port     = 0\n"
+                        ],
+                        [
+                            50,
+                            "    protocol    = \"-1\"\n"
+                        ],
+                        [
+                            51,
+                            "    cidr_blocks = [\"0.0.0.0/0\"]\n"
+                        ],
+                        [
+                            52,
+                            "  }\n"
+                        ],
+                        [
+                            53,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        22,
+                        53
+                    ],
+                    "resource": "aws_security_group.api_sg",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.SecurityGroupUnrestrictedIngress80",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_126",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that detailed monitoring is enabled for EC2 instances",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "monitoring"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            56,
+                            "resource \"aws_instance\" \"api_server\" {\n"
+                        ],
+                        [
+                            57,
+                            "  ami                         = \"ami-0c55b159cbfafe1f0\"\n"
+                        ],
+                        [
+                            58,
+                            "  instance_type               = \"t3.micro\"\n"
+                        ],
+                        [
+                            59,
+                            "  associate_public_ip_address = true\n"
+                        ],
+                        [
+                            60,
+                            "  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n"
+                        ],
+                        [
+                            61,
+                            "\n"
+                        ],
+                        [
+                            62,
+                            "  root_block_device {\n"
+                        ],
+                        [
+                            63,
+                            "    volume_size = 20\n"
+                        ],
+                        [
+                            64,
+                            "    encrypted   = false\n"
+                        ],
+                        [
+                            65,
+                            "  }\n"
+                        ],
+                        [
+                            66,
+                            "\n"
+                        ],
+                        [
+                            67,
+                            "  metadata_options {\n"
+                        ],
+                        [
+                            68,
+                            "    http_endpoint = \"enabled\"\n"
+                        ],
+                        [
+                            69,
+                            "    http_tokens   = \"optional\"\n"
+                        ],
+                        [
+                            70,
+                            "  }\n"
+                        ],
+                        [
+                            71,
+                            "\n"
+                        ],
+                        [
+                            72,
+                            "  tags = {\n"
+                        ],
+                        [
+                            73,
+                            "    Name = \"student-api-server\"\n"
+                        ],
+                        [
+                            74,
+                            "  }\n"
+                        ],
+                        [
+                            75,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        56,
+                        75
+                    ],
+                    "resource": "aws_instance.api_server",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.EC2DetailedMonitoringEnabled",
+                    "fixed_definition": null,
+                    "entity_tags": {
+                        "Name": "student-api-server"
+                    },
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_135",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that EC2 is EBS optimized",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "ebs_optimized"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            56,
+                            "resource \"aws_instance\" \"api_server\" {\n"
+                        ],
+                        [
+                            57,
+                            "  ami                         = \"ami-0c55b159cbfafe1f0\"\n"
+                        ],
+                        [
+                            58,
+                            "  instance_type               = \"t3.micro\"\n"
+                        ],
+                        [
+                            59,
+                            "  associate_public_ip_address = true\n"
+                        ],
+                        [
+                            60,
+                            "  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n"
+                        ],
+                        [
+                            61,
+                            "\n"
+                        ],
+                        [
+                            62,
+                            "  root_block_device {\n"
+                        ],
+                        [
+                            63,
+                            "    volume_size = 20\n"
+                        ],
+                        [
+                            64,
+                            "    encrypted   = false\n"
+                        ],
+                        [
+                            65,
+                            "  }\n"
+                        ],
+                        [
+                            66,
+                            "\n"
+                        ],
+                        [
+                            67,
+                            "  metadata_options {\n"
+                        ],
+                        [
+                            68,
+                            "    http_endpoint = \"enabled\"\n"
+                        ],
+                        [
+                            69,
+                            "    http_tokens   = \"optional\"\n"
+                        ],
+                        [
+                            70,
+                            "  }\n"
+                        ],
+                        [
+                            71,
+                            "\n"
+                        ],
+                        [
+                            72,
+                            "  tags = {\n"
+                        ],
+                        [
+                            73,
+                            "    Name = \"student-api-server\"\n"
+                        ],
+                        [
+                            74,
+                            "  }\n"
+                        ],
+                        [
+                            75,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        56,
+                        75
+                    ],
+                    "resource": "aws_instance.api_server",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.EC2EBSOptimized",
+                    "fixed_definition": null,
+                    "entity_tags": {
+                        "Name": "student-api-server"
+                    },
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_88",
+                    "bc_check_id": null,
+                    "check_name": "EC2 instance should not have public IP.",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "associate_public_ip_address"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            56,
+                            "resource \"aws_instance\" \"api_server\" {\n"
+                        ],
+                        [
+                            57,
+                            "  ami                         = \"ami-0c55b159cbfafe1f0\"\n"
+                        ],
+                        [
+                            58,
+                            "  instance_type               = \"t3.micro\"\n"
+                        ],
+                        [
+                            59,
+                            "  associate_public_ip_address = true\n"
+                        ],
+                        [
+                            60,
+                            "  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n"
+                        ],
+                        [
+                            61,
+                            "\n"
+                        ],
+                        [
+                            62,
+                            "  root_block_device {\n"
+                        ],
+                        [
+                            63,
+                            "    volume_size = 20\n"
+                        ],
+                        [
+                            64,
+                            "    encrypted   = false\n"
+                        ],
+                        [
+                            65,
+                            "  }\n"
+                        ],
+                        [
+                            66,
+                            "\n"
+                        ],
+                        [
+                            67,
+                            "  metadata_options {\n"
+                        ],
+                        [
+                            68,
+                            "    http_endpoint = \"enabled\"\n"
+                        ],
+                        [
+                            69,
+                            "    http_tokens   = \"optional\"\n"
+                        ],
+                        [
+                            70,
+                            "  }\n"
+                        ],
+                        [
+                            71,
+                            "\n"
+                        ],
+                        [
+                            72,
+                            "  tags = {\n"
+                        ],
+                        [
+                            73,
+                            "    Name = \"student-api-server\"\n"
+                        ],
+                        [
+                            74,
+                            "  }\n"
+                        ],
+                        [
+                            75,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        56,
+                        75
+                    ],
+                    "resource": "aws_instance.api_server",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.EC2PublicIP",
+                    "fixed_definition": null,
+                    "entity_tags": {
+                        "Name": "student-api-server"
+                    },
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_79",
+                    "bc_check_id": null,
+                    "check_name": "Ensure Instance Metadata Service Version 1 is not enabled",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "metadata_options/[0]/http_tokens"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            56,
+                            "resource \"aws_instance\" \"api_server\" {\n"
+                        ],
+                        [
+                            57,
+                            "  ami                         = \"ami-0c55b159cbfafe1f0\"\n"
+                        ],
+                        [
+                            58,
+                            "  instance_type               = \"t3.micro\"\n"
+                        ],
+                        [
+                            59,
+                            "  associate_public_ip_address = true\n"
+                        ],
+                        [
+                            60,
+                            "  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n"
+                        ],
+                        [
+                            61,
+                            "\n"
+                        ],
+                        [
+                            62,
+                            "  root_block_device {\n"
+                        ],
+                        [
+                            63,
+                            "    volume_size = 20\n"
+                        ],
+                        [
+                            64,
+                            "    encrypted   = false\n"
+                        ],
+                        [
+                            65,
+                            "  }\n"
+                        ],
+                        [
+                            66,
+                            "\n"
+                        ],
+                        [
+                            67,
+                            "  metadata_options {\n"
+                        ],
+                        [
+                            68,
+                            "    http_endpoint = \"enabled\"\n"
+                        ],
+                        [
+                            69,
+                            "    http_tokens   = \"optional\"\n"
+                        ],
+                        [
+                            70,
+                            "  }\n"
+                        ],
+                        [
+                            71,
+                            "\n"
+                        ],
+                        [
+                            72,
+                            "  tags = {\n"
+                        ],
+                        [
+                            73,
+                            "    Name = \"student-api-server\"\n"
+                        ],
+                        [
+                            74,
+                            "  }\n"
+                        ],
+                        [
+                            75,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        56,
+                        75
+                    ],
+                    "resource": "aws_instance.api_server",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.IMDSv1Disabled",
+                    "fixed_definition": null,
+                    "entity_tags": {
+                        "Name": "student-api-server"
+                    },
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_8",
+                    "bc_check_id": null,
+                    "check_name": "Ensure all data stored in the Launch configuration or instance Elastic Blocks Store is securely encrypted",
+                    "check_result": {
+                        "result": "FAILED",
+                        "evaluated_keys": [
+                            "root_block_device",
+                            "ebs_block_device"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            56,
+                            "resource \"aws_instance\" \"api_server\" {\n"
+                        ],
+                        [
+                            57,
+                            "  ami                         = \"ami-0c55b159cbfafe1f0\"\n"
+                        ],
+                        [
+                            58,
+                            "  instance_type               = \"t3.micro\"\n"
+                        ],
+                        [
+                            59,
+                            "  associate_public_ip_address = true\n"
+                        ],
+                        [
+                            60,
+                            "  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n"
+                        ],
+                        [
+                            61,
+                            "\n"
+                        ],
+                        [
+                            62,
+                            "  root_block_device {\n"
+                        ],
+                        [
+                            63,
+                            "    volume_size = 20\n"
+                        ],
+                        [
+                            64,
+                            "    encrypted   = false\n"
+                        ],
+                        [
+                            65,
+                            "  }\n"
+                        ],
+                        [
+                            66,
+                            "\n"
+                        ],
+                        [
+                            67,
+                            "  metadata_options {\n"
+                        ],
+                        [
+                            68,
+                            "    http_endpoint = \"enabled\"\n"
+                        ],
+                        [
+                            69,
+                            "    http_tokens   = \"optional\"\n"
+                        ],
+                        [
+                            70,
+                            "  }\n"
+                        ],
+                        [
+                            71,
+                            "\n"
+                        ],
+                        [
+                            72,
+                            "  tags = {\n"
+                        ],
+                        [
+                            73,
+                            "    Name = \"student-api-server\"\n"
+                        ],
+                        [
+                            74,
+                            "  }\n"
+                        ],
+                        [
+                            75,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        56,
+                        75
+                    ],
+                    "resource": "aws_instance.api_server",
+                    "evaluations": null,
+                    "check_class": "checkov.terraform.checks.resource.aws.LaunchConfigurationEBSEncryption",
+                    "fixed_definition": null,
+                    "entity_tags": {
+                        "Name": "student-api-server"
+                    },
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV2_AWS_41",
+                    "bc_check_id": null,
+                    "check_name": "Ensure an IAM role is attached to EC2 instance",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_instance": {
+                                "api_server": {
+                                    "__end_line__": 75,
+                                    "__start_line__": 56,
+                                    "ami": [
+                                        "ami-0c55b159cbfafe1f0"
+                                    ],
+                                    "associate_public_ip_address": [
+                                        true
+                                    ],
+                                    "instance_type": [
+                                        "t3.micro"
+                                    ],
+                                    "metadata_options": [
+                                        {
+                                            "http_endpoint": [
+                                                "enabled"
+                                            ],
+                                            "http_tokens": [
+                                                "optional"
+                                            ]
+                                        }
+                                    ],
+                                    "root_block_device": [
+                                        {
+                                            "encrypted": [
+                                                false
+                                            ],
+                                            "volume_size": [
+                                                20
+                                            ]
+                                        }
+                                    ],
+                                    "tags": [
+                                        {
+                                            "Name": "student-api-server"
+                                        }
+                                    ],
+                                    "vpc_security_group_ids": [
+                                        [
+                                            "aws_security_group.api_sg.id"
+                                        ]
+                                    ],
+                                    "__address__": "aws_instance.api_server",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "iam_instance_profile"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            56,
+                            "resource \"aws_instance\" \"api_server\" {\n"
+                        ],
+                        [
+                            57,
+                            "  ami                         = \"ami-0c55b159cbfafe1f0\"\n"
+                        ],
+                        [
+                            58,
+                            "  instance_type               = \"t3.micro\"\n"
+                        ],
+                        [
+                            59,
+                            "  associate_public_ip_address = true\n"
+                        ],
+                        [
+                            60,
+                            "  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n"
+                        ],
+                        [
+                            61,
+                            "\n"
+                        ],
+                        [
+                            62,
+                            "  root_block_device {\n"
+                        ],
+                        [
+                            63,
+                            "    volume_size = 20\n"
+                        ],
+                        [
+                            64,
+                            "    encrypted   = false\n"
+                        ],
+                        [
+                            65,
+                            "  }\n"
+                        ],
+                        [
+                            66,
+                            "\n"
+                        ],
+                        [
+                            67,
+                            "  metadata_options {\n"
+                        ],
+                        [
+                            68,
+                            "    http_endpoint = \"enabled\"\n"
+                        ],
+                        [
+                            69,
+                            "    http_tokens   = \"optional\"\n"
+                        ],
+                        [
+                            70,
+                            "  }\n"
+                        ],
+                        [
+                            71,
+                            "\n"
+                        ],
+                        [
+                            72,
+                            "  tags = {\n"
+                        ],
+                        [
+                            73,
+                            "    Name = \"student-api-server\"\n"
+                        ],
+                        [
+                            74,
+                            "  }\n"
+                        ],
+                        [
+                            75,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        56,
+                        75
+                    ],
+                    "resource": "aws_instance.api_server",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": {
+                        "Name": "student-api-server"
+                    },
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV2_AWS_6",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that S3 bucket has a Public Access block",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "student_uploads": {
+                                    "__end_line__": 19,
+                                    "__start_line__": 16,
+                                    "acl": [
+                                        "public-read"
+                                    ],
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "block_public_policy",
+                            "resource_type",
+                            "block_public_acls"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            16,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
+                        ],
+                        [
+                            17,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
+                        ],
+                        [
+                            18,
+                            "  acl    = \"public-read\"\n"
+                        ],
+                        [
+                            19,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        16,
+                        19
+                    ],
+                    "resource": "aws_s3_bucket.student_uploads",
                     "evaluations": null,
                     "check_class": "checkov.common.graph.checks_infra.base_check",
                     "fixed_definition": null,
@@ -154,13 +1539,16 @@
                         "result": "FAILED",
                         "entity": {
                             "aws_s3_bucket": {
-                                "replica": {
-                                    "__end_line__": 96,
-                                    "__start_line__": 94,
-                                    "bucket": [
-                                        "student-capstone-api-replica"
+                                "student_uploads": {
+                                    "__end_line__": 19,
+                                    "__start_line__": 16,
+                                    "acl": [
+                                        "public-read"
                                     ],
-                                    "__address__": "aws_s3_bucket.replica",
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
                                     "__provider_address__": "aws.default"
                                 }
                             }
@@ -171,15 +1559,19 @@
                     },
                     "code_block": [
                         [
-                            94,
-                            "resource \"aws_s3_bucket\" \"replica\" {\n"
+                            16,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
                         ],
                         [
-                            95,
-                            "  bucket = \"student-capstone-api-replica\"\n"
+                            17,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
                         ],
                         [
-                            96,
+                            18,
+                            "  acl    = \"public-read\"\n"
+                        ],
+                        [
+                            19,
                             "}\n"
                         ]
                     ],
@@ -187,10 +1579,10 @@
                     "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
                     "repo_file_path": "/terraform/main.tf",
                     "file_line_range": [
-                        94,
-                        96
+                        16,
+                        19
                     ],
-                    "resource": "aws_s3_bucket.replica",
+                    "resource": "aws_s3_bucket.student_uploads",
                     "evaluations": null,
                     "check_class": "checkov.common.graph.checks_infra.base_check",
                     "fixed_definition": null,
@@ -218,33 +1610,40 @@
                         "result": "FAILED",
                         "entity": {
                             "aws_s3_bucket": {
-                                "log_bucket": {
-                                    "__end_line__": 59,
-                                    "__start_line__": 57,
-                                    "bucket": [
-                                        "student-capstone-api-logs"
+                                "student_uploads": {
+                                    "__end_line__": 19,
+                                    "__start_line__": 16,
+                                    "acl": [
+                                        "public-read"
                                     ],
-                                    "__address__": "aws_s3_bucket.log_bucket",
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
                                     "__provider_address__": "aws.default"
                                 }
                             }
                         },
                         "evaluated_keys": [
-                            "lifecycle_rule",
-                            "resource_type"
+                            "resource_type",
+                            "lifecycle_rule"
                         ]
                     },
                     "code_block": [
                         [
-                            57,
-                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                            16,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
                         ],
                         [
-                            58,
-                            "  bucket = \"student-capstone-api-logs\"\n"
+                            17,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
                         ],
                         [
-                            59,
+                            18,
+                            "  acl    = \"public-read\"\n"
+                        ],
+                        [
+                            19,
                             "}\n"
                         ]
                     ],
@@ -252,75 +1651,10 @@
                     "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
                     "repo_file_path": "/terraform/main.tf",
                     "file_line_range": [
-                        57,
-                        59
+                        16,
+                        19
                     ],
-                    "resource": "aws_s3_bucket.log_bucket",
-                    "evaluations": null,
-                    "check_class": "checkov.common.graph.checks_infra.base_check",
-                    "fixed_definition": null,
-                    "entity_tags": null,
-                    "caller_file_path": null,
-                    "caller_file_line_range": null,
-                    "resource_address": null,
-                    "severity": null,
-                    "bc_category": null,
-                    "benchmarks": {},
-                    "description": null,
-                    "short_description": null,
-                    "vulnerability_details": null,
-                    "connected_node": null,
-                    "guideline": null,
-                    "details": [],
-                    "check_len": null,
-                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
-                },
-                {
-                    "check_id": "CKV2_AWS_61",
-                    "bc_check_id": null,
-                    "check_name": "Ensure that an S3 bucket has a lifecycle configuration",
-                    "check_result": {
-                        "result": "FAILED",
-                        "entity": {
-                            "aws_s3_bucket": {
-                                "replica": {
-                                    "__end_line__": 96,
-                                    "__start_line__": 94,
-                                    "bucket": [
-                                        "student-capstone-api-replica"
-                                    ],
-                                    "__address__": "aws_s3_bucket.replica",
-                                    "__provider_address__": "aws.default"
-                                }
-                            }
-                        },
-                        "evaluated_keys": [
-                            "lifecycle_rule",
-                            "resource_type"
-                        ]
-                    },
-                    "code_block": [
-                        [
-                            94,
-                            "resource \"aws_s3_bucket\" \"replica\" {\n"
-                        ],
-                        [
-                            95,
-                            "  bucket = \"student-capstone-api-replica\"\n"
-                        ],
-                        [
-                            96,
-                            "}\n"
-                        ]
-                    ],
-                    "file_path": "\\terraform\\main.tf",
-                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
-                    "repo_file_path": "/terraform/main.tf",
-                    "file_line_range": [
-                        94,
-                        96
-                    ],
-                    "resource": "aws_s3_bucket.replica",
+                    "resource": "aws_s3_bucket.student_uploads",
                     "evaluations": null,
                     "check_class": "checkov.common.graph.checks_infra.base_check",
                     "fixed_definition": null,
@@ -348,33 +1682,40 @@
                         "result": "FAILED",
                         "entity": {
                             "aws_s3_bucket": {
-                                "replica": {
-                                    "__end_line__": 96,
-                                    "__start_line__": 94,
-                                    "bucket": [
-                                        "student-capstone-api-replica"
+                                "student_uploads": {
+                                    "__end_line__": 19,
+                                    "__start_line__": 16,
+                                    "acl": [
+                                        "public-read"
                                     ],
-                                    "__address__": "aws_s3_bucket.replica",
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
                                     "__provider_address__": "aws.default"
                                 }
                             }
                         },
                         "evaluated_keys": [
-                            "logging",
-                            "resource_type"
+                            "resource_type",
+                            "logging"
                         ]
                     },
                     "code_block": [
                         [
-                            94,
-                            "resource \"aws_s3_bucket\" \"replica\" {\n"
+                            16,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
                         ],
                         [
-                            95,
-                            "  bucket = \"student-capstone-api-replica\"\n"
+                            17,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
                         ],
                         [
-                            96,
+                            18,
+                            "  acl    = \"public-read\"\n"
+                        ],
+                        [
+                            19,
                             "}\n"
                         ]
                     ],
@@ -382,10 +1723,10 @@
                     "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
                     "repo_file_path": "/terraform/main.tf",
                     "file_line_range": [
-                        94,
-                        96
+                        16,
+                        19
                     ],
-                    "resource": "aws_s3_bucket.replica",
+                    "resource": "aws_s3_bucket.student_uploads",
                     "evaluations": null,
                     "check_class": "checkov.common.graph.checks_infra.base_check",
                     "fixed_definition": null,
@@ -413,34 +1754,41 @@
                         "result": "FAILED",
                         "entity": {
                             "aws_s3_bucket": {
-                                "log_bucket": {
-                                    "__end_line__": 59,
-                                    "__start_line__": 57,
-                                    "bucket": [
-                                        "student-capstone-api-logs"
+                                "student_uploads": {
+                                    "__end_line__": 19,
+                                    "__start_line__": 16,
+                                    "acl": [
+                                        "public-read"
                                     ],
-                                    "__address__": "aws_s3_bucket.log_bucket",
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
                                     "__provider_address__": "aws.default"
                                 }
                             }
                         },
                         "evaluated_keys": [
-                            "replication_configuration/rules/*/status",
+                            "rule/*/status",
                             "resource_type",
-                            "rule/*/status"
+                            "replication_configuration/rules/*/status"
                         ]
                     },
                     "code_block": [
                         [
-                            57,
-                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                            16,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
                         ],
                         [
-                            58,
-                            "  bucket = \"student-capstone-api-logs\"\n"
+                            17,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
                         ],
                         [
-                            59,
+                            18,
+                            "  acl    = \"public-read\"\n"
+                        ],
+                        [
+                            19,
                             "}\n"
                         ]
                     ],
@@ -448,208 +1796,10 @@
                     "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
                     "repo_file_path": "/terraform/main.tf",
                     "file_line_range": [
-                        57,
-                        59
+                        16,
+                        19
                     ],
-                    "resource": "aws_s3_bucket.log_bucket",
-                    "evaluations": null,
-                    "check_class": "checkov.common.graph.checks_infra.base_check",
-                    "fixed_definition": null,
-                    "entity_tags": null,
-                    "caller_file_path": null,
-                    "caller_file_line_range": null,
-                    "resource_address": null,
-                    "severity": null,
-                    "bc_category": null,
-                    "benchmarks": {},
-                    "description": null,
-                    "short_description": null,
-                    "vulnerability_details": null,
-                    "connected_node": null,
-                    "guideline": null,
-                    "details": [],
-                    "check_len": null,
-                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
-                },
-                {
-                    "check_id": "CKV_AWS_145",
-                    "bc_check_id": null,
-                    "check_name": "Ensure that S3 buckets are encrypted with KMS by default",
-                    "check_result": {
-                        "result": "FAILED",
-                        "entity": {
-                            "aws_s3_bucket": {
-                                "log_bucket": {
-                                    "__end_line__": 59,
-                                    "__start_line__": 57,
-                                    "bucket": [
-                                        "student-capstone-api-logs"
-                                    ],
-                                    "__address__": "aws_s3_bucket.log_bucket",
-                                    "__provider_address__": "aws.default"
-                                }
-                            }
-                        },
-                        "evaluated_keys": [
-                            "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
-                            "rule/apply_server_side_encryption_by_default/sse_algorithm",
-                            "resource_type"
-                        ]
-                    },
-                    "code_block": [
-                        [
-                            57,
-                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
-                        ],
-                        [
-                            58,
-                            "  bucket = \"student-capstone-api-logs\"\n"
-                        ],
-                        [
-                            59,
-                            "}\n"
-                        ]
-                    ],
-                    "file_path": "\\terraform\\main.tf",
-                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
-                    "repo_file_path": "/terraform/main.tf",
-                    "file_line_range": [
-                        57,
-                        59
-                    ],
-                    "resource": "aws_s3_bucket.log_bucket",
-                    "evaluations": null,
-                    "check_class": "checkov.common.graph.checks_infra.base_check",
-                    "fixed_definition": null,
-                    "entity_tags": null,
-                    "caller_file_path": null,
-                    "caller_file_line_range": null,
-                    "resource_address": null,
-                    "severity": null,
-                    "bc_category": null,
-                    "benchmarks": {},
-                    "description": null,
-                    "short_description": null,
-                    "vulnerability_details": null,
-                    "connected_node": null,
-                    "guideline": null,
-                    "details": [],
-                    "check_len": null,
-                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
-                },
-                {
-                    "check_id": "CKV_AWS_145",
-                    "bc_check_id": null,
-                    "check_name": "Ensure that S3 buckets are encrypted with KMS by default",
-                    "check_result": {
-                        "result": "FAILED",
-                        "entity": {
-                            "aws_s3_bucket": {
-                                "replica": {
-                                    "__end_line__": 96,
-                                    "__start_line__": 94,
-                                    "bucket": [
-                                        "student-capstone-api-replica"
-                                    ],
-                                    "__address__": "aws_s3_bucket.replica",
-                                    "__provider_address__": "aws.default"
-                                }
-                            }
-                        },
-                        "evaluated_keys": [
-                            "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
-                            "rule/apply_server_side_encryption_by_default/sse_algorithm",
-                            "resource_type"
-                        ]
-                    },
-                    "code_block": [
-                        [
-                            94,
-                            "resource \"aws_s3_bucket\" \"replica\" {\n"
-                        ],
-                        [
-                            95,
-                            "  bucket = \"student-capstone-api-replica\"\n"
-                        ],
-                        [
-                            96,
-                            "}\n"
-                        ]
-                    ],
-                    "file_path": "\\terraform\\main.tf",
-                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
-                    "repo_file_path": "/terraform/main.tf",
-                    "file_line_range": [
-                        94,
-                        96
-                    ],
-                    "resource": "aws_s3_bucket.replica",
-                    "evaluations": null,
-                    "check_class": "checkov.common.graph.checks_infra.base_check",
-                    "fixed_definition": null,
-                    "entity_tags": null,
-                    "caller_file_path": null,
-                    "caller_file_line_range": null,
-                    "resource_address": null,
-                    "severity": null,
-                    "bc_category": null,
-                    "benchmarks": {},
-                    "description": null,
-                    "short_description": null,
-                    "vulnerability_details": null,
-                    "connected_node": null,
-                    "guideline": null,
-                    "details": [],
-                    "check_len": null,
-                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
-                },
-                {
-                    "check_id": "CKV2_AWS_6",
-                    "bc_check_id": null,
-                    "check_name": "Ensure that S3 bucket has a Public Access block",
-                    "check_result": {
-                        "result": "FAILED",
-                        "entity": {
-                            "aws_s3_bucket": {
-                                "replica": {
-                                    "__end_line__": 96,
-                                    "__start_line__": 94,
-                                    "bucket": [
-                                        "student-capstone-api-replica"
-                                    ],
-                                    "__address__": "aws_s3_bucket.replica",
-                                    "__provider_address__": "aws.default"
-                                }
-                            }
-                        },
-                        "evaluated_keys": [
-                            "block_public_policy",
-                            "block_public_acls",
-                            "resource_type"
-                        ]
-                    },
-                    "code_block": [
-                        [
-                            94,
-                            "resource \"aws_s3_bucket\" \"replica\" {\n"
-                        ],
-                        [
-                            95,
-                            "  bucket = \"student-capstone-api-replica\"\n"
-                        ],
-                        [
-                            96,
-                            "}\n"
-                        ]
-                    ],
-                    "file_path": "\\terraform\\main.tf",
-                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
-                    "repo_file_path": "/terraform/main.tf",
-                    "file_line_range": [
-                        94,
-                        96
-                    ],
-                    "resource": "aws_s3_bucket.replica",
+                    "resource": "aws_s3_bucket.student_uploads",
                     "evaluations": null,
                     "check_class": "checkov.common.graph.checks_infra.base_check",
                     "fixed_definition": null,
@@ -677,34 +1827,41 @@
                         "result": "FAILED",
                         "entity": {
                             "aws_s3_bucket": {
-                                "log_bucket": {
-                                    "__end_line__": 59,
-                                    "__start_line__": 57,
-                                    "bucket": [
-                                        "student-capstone-api-logs"
+                                "student_uploads": {
+                                    "__end_line__": 19,
+                                    "__start_line__": 16,
+                                    "acl": [
+                                        "public-read"
                                     ],
-                                    "__address__": "aws_s3_bucket.log_bucket",
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
                                     "__provider_address__": "aws.default"
                                 }
                             }
                         },
                         "evaluated_keys": [
-                            "versioning/enabled",
+                            "versioning_configuration/status",
                             "resource_type",
-                            "versioning_configuration/status"
+                            "versioning/enabled"
                         ]
                     },
                     "code_block": [
                         [
-                            57,
-                            "resource \"aws_s3_bucket\" \"log_bucket\" {\n"
+                            16,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
                         ],
                         [
-                            58,
-                            "  bucket = \"student-capstone-api-logs\"\n"
+                            17,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
                         ],
                         [
-                            59,
+                            18,
+                            "  acl    = \"public-read\"\n"
+                        ],
+                        [
+                            19,
                             "}\n"
                         ]
                     ],
@@ -712,10 +1869,158 @@
                     "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
                     "repo_file_path": "/terraform/main.tf",
                     "file_line_range": [
-                        57,
-                        59
+                        16,
+                        19
                     ],
-                    "resource": "aws_s3_bucket.log_bucket",
+                    "resource": "aws_s3_bucket.student_uploads",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_145",
+                    "bc_check_id": null,
+                    "check_name": "Ensure that S3 buckets are encrypted with KMS by default",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "student_uploads": {
+                                    "__end_line__": 19,
+                                    "__start_line__": 16,
+                                    "acl": [
+                                        "public-read"
+                                    ],
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "resource_type",
+                            "server_side_encryption_configuration/rule/apply_server_side_encryption_by_default/sse_algorithm",
+                            "rule/apply_server_side_encryption_by_default/sse_algorithm"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            16,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
+                        ],
+                        [
+                            17,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
+                        ],
+                        [
+                            18,
+                            "  acl    = \"public-read\"\n"
+                        ],
+                        [
+                            19,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        16,
+                        19
+                    ],
+                    "resource": "aws_s3_bucket.student_uploads",
+                    "evaluations": null,
+                    "check_class": "checkov.common.graph.checks_infra.base_check",
+                    "fixed_definition": null,
+                    "entity_tags": null,
+                    "caller_file_path": null,
+                    "caller_file_line_range": null,
+                    "resource_address": null,
+                    "severity": null,
+                    "bc_category": null,
+                    "benchmarks": {},
+                    "description": null,
+                    "short_description": null,
+                    "vulnerability_details": null,
+                    "connected_node": null,
+                    "guideline": null,
+                    "details": [],
+                    "check_len": null,
+                    "definition_context_file_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf"
+                },
+                {
+                    "check_id": "CKV_AWS_20",
+                    "bc_check_id": null,
+                    "check_name": "S3 Bucket has an ACL defined which allows public READ access.",
+                    "check_result": {
+                        "result": "FAILED",
+                        "entity": {
+                            "aws_s3_bucket": {
+                                "student_uploads": {
+                                    "__end_line__": 19,
+                                    "__start_line__": 16,
+                                    "acl": [
+                                        "public-read"
+                                    ],
+                                    "bucket": [
+                                        "student-capstone-api-uploads"
+                                    ],
+                                    "__address__": "aws_s3_bucket.student_uploads",
+                                    "__provider_address__": "aws.default"
+                                }
+                            }
+                        },
+                        "evaluated_keys": [
+                            "access_control_policy/grant",
+                            "access_control_policy",
+                            "acl",
+                            "resource_type",
+                            "access_control_policy/grant/*/grantee/uri"
+                        ]
+                    },
+                    "code_block": [
+                        [
+                            16,
+                            "resource \"aws_s3_bucket\" \"student_uploads\" {\n"
+                        ],
+                        [
+                            17,
+                            "  bucket = \"student-capstone-api-uploads\"\n"
+                        ],
+                        [
+                            18,
+                            "  acl    = \"public-read\"\n"
+                        ],
+                        [
+                            19,
+                            "}\n"
+                        ]
+                    ],
+                    "file_path": "\\terraform\\main.tf",
+                    "file_abs_path": "D:\\iac-sec-remediation\\reports\\llm_patched_preview\\terraform\\main.tf",
+                    "repo_file_path": "/terraform/main.tf",
+                    "file_line_range": [
+                        16,
+                        19
+                    ],
+                    "resource": "aws_s3_bucket.student_uploads",
                     "evaluations": null,
                     "check_class": "checkov.common.graph.checks_infra.base_check",
                     "fixed_definition": null,
@@ -738,11 +2043,11 @@
             ]
         },
         "summary": {
-            "passed": 57,
-            "failed": 11,
+            "passed": 8,
+            "failed": 18,
             "skipped": 0,
             "parsing_errors": 0,
-            "resource_count": 18,
+            "resource_count": 3,
             "checkov_version": "3.4.7"
         }
     },
@@ -851,214 +2156,230 @@
                         ],
                         [
                             23,
-                            "        seccompProfile:\n"
+                            "        runAsNonRoot: true\n"
                         ],
                         [
                             24,
-                            "          type: RuntimeDefault\n"
+                            "        runAsUser: 10001\n"
                         ],
                         [
                             25,
-                            "      containers:\n"
+                            "        runAsGroup: 10001\n"
                         ],
                         [
                             26,
-                            "        - name: student-portal-api\n"
+                            "        fsGroup: 10001\n"
                         ],
                         [
                             27,
-                            "          image: student-portal-api@sha256:abcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890ab\n"
+                            "        seccompProfile:\n"
                         ],
                         [
                             28,
-                            "          imagePullPolicy: Always\n"
+                            "          type: RuntimeDefault\n"
                         ],
                         [
                             29,
-                            "          ports:\n"
+                            "      containers:\n"
                         ],
                         [
                             30,
-                            "            - containerPort: 3000\n"
+                            "        - name: student-portal-api\n"
                         ],
                         [
                             31,
-                            "          securityContext:\n"
+                            "          image: student-portal-api@sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\n"
                         ],
                         [
                             32,
-                            "            privileged: false\n"
+                            "          imagePullPolicy: Always\n"
                         ],
                         [
                             33,
-                            "            runAsNonRoot: true\n"
+                            "          ports:\n"
                         ],
                         [
                             34,
-                            "            runAsUser: 10001\n"
+                            "            - containerPort: 3000\n"
                         ],
                         [
                             35,
-                            "            allowPrivilegeEscalation: false\n"
+                            "          securityContext:\n"
                         ],
                         [
                             36,
-                            "            readOnlyRootFilesystem: true\n"
+                            "            privileged: false\n"
                         ],
                         [
                             37,
-                            "            capabilities:\n"
+                            "            runAsNonRoot: true\n"
                         ],
                         [
                             38,
-                            "              drop:\n"
+                            "            runAsUser: 10001\n"
                         ],
                         [
                             39,
-                            "                - ALL\n"
+                            "            allowPrivilegeEscalation: false\n"
                         ],
                         [
                             40,
-                            "          resources:\n"
+                            "            readOnlyRootFilesystem: true\n"
                         ],
                         [
                             41,
-                            "            requests:\n"
+                            "            capabilities:\n"
                         ],
                         [
                             42,
-                            "              cpu: 100m\n"
+                            "              drop:\n"
                         ],
                         [
                             43,
-                            "              memory: 128Mi\n"
+                            "                - ALL\n"
                         ],
                         [
                             44,
-                            "            limits:\n"
+                            "          resources:\n"
                         ],
                         [
                             45,
-                            "              cpu: 500m\n"
+                            "            limits:\n"
                         ],
                         [
                             46,
-                            "              memory: 512Mi\n"
+                            "              cpu: \"500m\"\n"
                         ],
                         [
                             47,
-                            "          livenessProbe:\n"
+                            "              memory: \"512Mi\"\n"
                         ],
                         [
                             48,
-                            "            httpGet:\n"
+                            "            requests:\n"
                         ],
                         [
                             49,
-                            "              path: /healthz\n"
+                            "              cpu: \"100m\"\n"
                         ],
                         [
                             50,
-                            "              port: 3000\n"
+                            "              memory: \"128Mi\"\n"
                         ],
                         [
                             51,
-                            "            initialDelaySeconds: 5\n"
+                            "          livenessProbe:\n"
                         ],
                         [
                             52,
-                            "            periodSeconds: 10\n"
-                        ],
-                        [
-                            53,
-                            "          readinessProbe:\n"
-                        ],
-                        [
-                            54,
                             "            httpGet:\n"
                         ],
                         [
-                            55,
-                            "              path: /ready\n"
+                            53,
+                            "              path: /health\n"
                         ],
                         [
-                            56,
+                            54,
                             "              port: 3000\n"
                         ],
                         [
-                            57,
-                            "            initialDelaySeconds: 5\n"
+                            55,
+                            "            initialDelaySeconds: 3\n"
                         ],
                         [
-                            58,
+                            56,
                             "            periodSeconds: 10\n"
                         ],
                         [
+                            57,
+                            "          readinessProbe:\n"
+                        ],
+                        [
+                            58,
+                            "            httpGet:\n"
+                        ],
+                        [
                             59,
-                            "          env:\n"
+                            "              path: /ready\n"
                         ],
                         [
                             60,
-                            "            - name: DB_PASSWORD\n"
+                            "              port: 3000\n"
                         ],
                         [
                             61,
-                            "              valueFrom:\n"
+                            "            initialDelaySeconds: 3\n"
                         ],
                         [
                             62,
-                            "                secretKeyRef:\n"
+                            "            periodSeconds: 10\n"
                         ],
                         [
                             63,
-                            "                  name: student-portal-secrets\n"
+                            "          env:\n"
                         ],
                         [
                             64,
-                            "                  key: db-password\n"
+                            "            - name: DB_PASSWORD\n"
                         ],
                         [
                             65,
-                            "            - name: JWT_SECRET\n"
+                            "              valueFrom:\n"
                         ],
                         [
                             66,
-                            "              valueFrom:\n"
+                            "                secretKeyRef:\n"
                         ],
                         [
                             67,
-                            "                secretKeyRef:\n"
+                            "                  name: student-portal-secrets\n"
                         ],
                         [
                             68,
-                            "                  name: student-portal-secrets\n"
+                            "                  key: DB_PASSWORD\n"
                         ],
                         [
                             69,
-                            "                  key: jwt-secret\n"
+                            "            - name: JWT_SECRET\n"
                         ],
                         [
                             70,
-                            "            - name: STRIPE_API_KEY\n"
-                        ],
-                        [
-                            71,
                             "              valueFrom:\n"
                         ],
                         [
-                            72,
+                            71,
                             "                secretKeyRef:\n"
                         ],
                         [
-                            73,
+                            72,
                             "                  name: student-portal-secrets\n"
                         ],
                         [
+                            73,
+                            "                  key: JWT_SECRET\n"
+                        ],
+                        [
                             74,
-                            "                  key: stripe-api-key\n"
+                            "            - name: STRIPE_API_KEY\n"
                         ],
                         [
                             75,
+                            "              valueFrom:\n"
+                        ],
+                        [
+                            76,
+                            "                secretKeyRef:\n"
+                        ],
+                        [
+                            77,
+                            "                  name: student-portal-secrets\n"
+                        ],
+                        [
+                            78,
+                            "                  key: STRIPE_API_KEY\n"
+                        ],
+                        [
+                            79,
                             "---\n"
                         ]
                     ],
@@ -1067,7 +2388,7 @@
                     "repo_file_path": "/k8s/deployment.yaml",
                     "file_line_range": [
                         1,
-                        75
+                        79
                     ],
                     "resource": "Deployment.production.student-portal-api",
                     "evaluations": {},
@@ -1106,7 +2427,7 @@
             "failed_checks": []
         },
         "summary": {
-            "passed": 43,
+            "passed": 27,
             "failed": 0,
             "skipped": 0,
             "parsing_errors": 0,

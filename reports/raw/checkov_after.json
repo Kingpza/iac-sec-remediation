@@ -285,8 +285,8 @@
                             }
                         },
                         "evaluated_keys": [
-                            "resource_type",
-                            "logging"
+                            "logging",
+                            "resource_type"
                         ]
                     },
                     "code_block": [
@@ -350,9 +350,9 @@
                             }
                         },
                         "evaluated_keys": [
-                            "resource_type",
                             "replication_configuration/rules/*/status",
-                            "rule/*/status"
+                            "rule/*/status",
+                            "resource_type"
                         ]
                     },
                     "code_block": [

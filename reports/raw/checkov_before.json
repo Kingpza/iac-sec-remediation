@@ -1625,8 +1625,8 @@
                             }
                         },
                         "evaluated_keys": [
-                            "lifecycle_rule",
-                            "resource_type"
+                            "resource_type",
+                            "lifecycle_rule"
                         ]
                     },
                     "code_block": [
@@ -1697,8 +1697,8 @@
                             }
                         },
                         "evaluated_keys": [
-                            "logging",
-                            "resource_type"
+                            "resource_type",
+                            "logging"
                         ]
                     },
                     "code_block": [
@@ -1769,9 +1769,9 @@
                             }
                         },
                         "evaluated_keys": [
-                            "replication_configuration/rules/*/status",
+                            "resource_type",
                             "rule/*/status",
-                            "resource_type"
+                            "replication_configuration/rules/*/status"
                         ]
                     },
                     "code_block": [
@@ -1842,9 +1842,9 @@
                             }
                         },
                         "evaluated_keys": [
+                            "resource_type",
                             "versioning/enabled",
-                            "versioning_configuration/status",
-                            "resource_type"
+                            "versioning_configuration/status"
                         ]
                     },
                     "code_block": [
@@ -1988,11 +1988,11 @@
                             }
                         },
                         "evaluated_keys": [
-                            "access_control_policy/grant/*/grantee/uri",
-                            "acl",
                             "resource_type",
-                            "access_control_policy/grant",
-                            "access_control_policy"
+                            "access_control_policy/grant/*/grantee/uri",
+                            "access_control_policy",
+                            "acl",
+                            "access_control_policy/grant"
                         ]
                     },
                     "code_block": [

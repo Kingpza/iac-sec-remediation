@@ -5,9 +5,9 @@ const apiConfig = require('./config/apiConfig');
 const app = express();
 app.use(express.json());
 
-// Restrict CORS header to trusted origins instead of wildcard
-const allowedOrigins = process.env.ALLOWED_ORIGINS ? process.env.ALLOWED_ORIGINS.split(',') : ['http://localhost:3000'];
+// Restrict CORS to trusted origins instead of wildcard '*'
 app.use((req, res, next) => {
+  const allowedOrigins = ['https://trusted-domain.com'];
   const origin = req.headers.origin;
   if (allowedOrigins.includes(origin)) {
     res.setHeader('Access-Control-Allow-Origin', origin);
@@ -48,7 +48,7 @@ app.get('/api/external/partner', (req, res) => {
   res.json({ connected: true, tlsVerify: Boolean(agent.options.rejectUnauthorized) });
 });
 
-const bindIp = process.env.BIND_IP || '127.0.0.1';
-app.listen(apiConfig.port, bindIp, () => {
-  console.log(`Secured API Server running on ${bindIp}:${apiConfig.port}`);
+const bindAddress = process.env.BIND_ADDRESS || '127.0.0.1';
+app.listen(apiConfig.port, bindAddress, () => {
+  console.log(`Secured API Server running on ${bindAddress}:${apiConfig.port}`);
 });

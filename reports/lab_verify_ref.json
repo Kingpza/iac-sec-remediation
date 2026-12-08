@@ -2,7 +2,7 @@
   "summary_metrics": {
     "repo_id": "LAB_VERIFY_REF",
     "mode": "verify",
-    "timestamp": "2026-12-08T12:37:44.560811+00:00",
+    "timestamp": "2026-12-08T12:54:58.237508+00:00",
     "total_before": 64,
     "total_after": 5,
     "total_applied_and_rescanned": 64,
@@ -1172,26 +1172,6 @@
       "rescan_status": "PASSED_RESCAN"
     },
     {
-      "finding_id": "LAB_VERIFY_REF_generic-api-key_L6",
-      "repo_id": "LAB_VERIFY_REF",
-      "tool": "Gitleaks",
-      "framework": "secrets",
-      "category": "Bí mật ghi cứng trong mã",
-      "rule_id": "generic-api-key",
-      "rule_name": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
-      "file_path": "app/config/apiConfig.js",
-      "line_start": 6,
-      "line_end": 6,
-      "sanitized_code": "jwtSecret: \"student_capstone_jwt_secret_2026\"",
-      "eligible_for_llm": true,
-      "remediation": {
-        "status": "LLM_DISABLED",
-        "provider": "none",
-        "suggestion": ""
-      },
-      "rescan_status": "PASSED_RESCAN"
-    },
-    {
       "finding_id": "LAB_VERIFY_REF_gcp-api-key_L7",
       "repo_id": "LAB_VERIFY_REF",
       "tool": "Gitleaks",
@@ -1203,6 +1183,26 @@
       "line_start": 7,
       "line_end": 7,
       "sanitized_code": "AIzaSyDummyLeakedKeyForThesisDemo123456\"",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_DISABLED",
+        "provider": "none",
+        "suggestion": ""
+      },
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_VERIFY_REF_generic-api-key_L6",
+      "repo_id": "LAB_VERIFY_REF",
+      "tool": "Gitleaks",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "generic-api-key",
+      "rule_name": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 6,
+      "line_end": 6,
+      "sanitized_code": "jwtSecret: \"student_capstone_jwt_secret_2026\"",
       "eligible_for_llm": true,
       "remediation": {
         "status": "LLM_DISABLED",

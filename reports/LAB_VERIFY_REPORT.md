@@ -4,7 +4,7 @@
 - **Kết quả quét:** **`PHÁT HIỆN 64 LỖI BẢO MẬT`**
 - **Mã dự án (`repo_id`):** `LAB_VERIFY_REF`
 - **Chế độ chạy:** `Kiểm chứng trước/sau`
-- **Thời gian:** `2026-12-08T12:37:44.560811+00:00`
+- **Thời gian:** `2026-12-08T12:54:58.237508+00:00`
 - **Phiên bản công cụ & mô hình:** `Checkov 3.4.7` | `Gitleaks 8.30.1` | `LLM: Không dùng (chỉ quét tĩnh)`
 - **Phạm vi tệp quét:** `6` tệp IaC (`96` đạt, `54` vi phạm) | `4` tệp mã nguồn/cấu hình mở rộng | `0` tệp khác
 - **Tổng phát hiện ban đầu:** `64`
@@ -142,8 +142,8 @@
 | `LAB_VERIFY_REF_CKV_SECRET_4_L10` | Checkov | Bí mật ghi cứng trong mã | `CKV_SECRET_4` | `app/config/apiConfig.js:10` | Đạt quét lại | Đã tắt AI | - | `databaseUrl: "postgresql://dbadmin:Super**********@db.internal:5432/student_portal",` |
 | `LAB_VERIFY_REF_CKV_SECRET_6_L32` | Checkov | Bí mật ghi cứng trong mã | `CKV_SECRET_6` | `docker-compose.yml:32` | Đạt quét lại | Đã tắt AI | - | `POSTGRES_PASSWORD:<REDACTED_SECRET>` |
 | `LAB_VERIFY_REF_stripe-access-token_L38` | Gitleaks | Bí mật ghi cứng trong mã | `stripe-access-token` | `k8s/deployment.yaml:38` | Đạt quét lại | Đã tắt AI | - | `<REDACTED_API_KEY>"` |
-| `LAB_VERIFY_REF_generic-api-key_L6` | Gitleaks | Bí mật ghi cứng trong mã | `generic-api-key` | `app/config/apiConfig.js:6` | Đạt quét lại | Đã tắt AI | - | `jwtSecret: "student_capstone_jwt_secret_2026"` |
 | `LAB_VERIFY_REF_gcp-api-key_L7` | Gitleaks | Bí mật ghi cứng trong mã | `gcp-api-key` | `app/config/apiConfig.js:7` | Đạt quét lại | Đã tắt AI | - | `AIzaSyDummyLeakedKeyForThesisDemo123456"` |
+| `LAB_VERIFY_REF_generic-api-key_L6` | Gitleaks | Bí mật ghi cứng trong mã | `generic-api-key` | `app/config/apiConfig.js:6` | Đạt quét lại | Đã tắt AI | - | `jwtSecret: "student_capstone_jwt_secret_2026"` |
 | `LAB_VERIFY_REF_EXT_BIND_ALL_L3` | ExtendedAppScanner | Mở cổng / Quyền truy cập quá rộng | `EXT_BIND_ALL` | `.env:3` | Đạt quét lại | Đã tắt AI | - | `HOST=0.0.0.0` |
 | `LAB_VERIFY_REF_EXT_SSL_DISABLED_L44` | ExtendedAppScanner | Mở cổng / Quyền truy cập quá rộng | `EXT_SSL_DISABLED` | `app/server.js:44` | Đạt quét lại | Đã tắt AI | - | `const agent = new https.Agent({ rejectUnauthorized: false });` |
 | `LAB_VERIFY_REF_EXT_BIND_ALL_L48` | ExtendedAppScanner | Mở cổng / Quyền truy cập quá rộng | `EXT_BIND_ALL` | `app/server.js:48` | Đạt quét lại | Đã tắt AI | - | `app.listen(apiConfig.port, '0.0.0.0', () => {` |

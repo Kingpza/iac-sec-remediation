@@ -2,7 +2,7 @@
   "summary_metrics": {
     "repo_id": "LAB_VULN_01",
     "mode": "scan",
-    "timestamp": "2026-12-08T12:37:32.045536+00:00",
+    "timestamp": "2026-12-08T12:54:45.236326+00:00",
     "total_before": 64,
     "total_after": null,
     "total_applied_and_rescanned": 0,
@@ -73,7 +73,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "**1. Nguyên nhân & Rủi ro**\n- **Nguyên nhân:** Các khối `ingress` và `egress` trong Terraform thiếu thuộc tính `description` bắt buộc theo quy tắc bảo mật của Checkov (CKV_AWS_23).\n- **Rủi ro:** Khó kiểm toán, quản lý và xác định mục đích của từng quy tắc tường lửa khi hệ thống mở rộng, dễ dẫn đến cấu hình sai sót gây mất an toàn.\n\n**2. Đoạn mã sửa đề xuất**\nThêm thuộc tính `description` cho từng khối `ingress` và `egress` để giữ nguyên hoàn toàn chức năng hiện tại:\n\n```hcl\nresource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    description = \"Allow SSH access from anywhere\"\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    description = \"Allow PostgreSQL access from anywhere\"\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    description = \"Allow HTTP access from anywhere\"\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    description = \"Allow all outbound traffic\"\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n```\n\n**3. Cách kiểm chứng lại**\nChạy lại công cụ Checkov trên tệp đã sửa:\n```bash\ncheckov -f terraform/main.tf --check CKV_AWS_23\n```\n*Kết quả mong đợi:* Không còn lỗi liên quan đến `CKV_AWS_23`.",
+        "suggestion": "1. **Nguyên nhân & Rủi ro**: Các khối `ingress` và `egress` thiếu thuộc tính `description` theo yêu cầu của Checkov. Rủi ro là khó kiểm soát, định danh mục đích của từng quy tắc bảo mật, dễ dẫn đến cấu hình lỏng lẻo không mong muốn.\n\n2. **Đoạn mã sửa đề xuất**:\n```hcl\nresource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    description = \"Allow SSH access from anywhere\"\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    description = \"Allow PostgreSQL access from anywhere\"\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    description = \"Allow HTTP access from anywhere\"\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    description = \"Allow all outbound traffic\"\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n```\n\n3. **Cách kiểm chứng lại**: Chạy lại công cụ Checkov để quét tệp cấu hình:\n   ```bash\n   checkov -f terraform/main.tf --check CKV_AWS_23\n   ```",
         "cached": "true"
       }
     },
@@ -91,10 +91,9 @@
       "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
       "eligible_for_llm": true,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "**1. Nguyên nhân & Rủi ro**\n*   **Nguyên nhân:** Khối `egress` cho phép toàn bộ lưu lượng (`protocol = \"-1\"`, `from_port = 0`, `to_port = 0`) đi ra mọi địa chỉ IP (`0.0.0.0/0`), vi phạm chuẩn bảo mật CKV_AWS_382. (Lưu ý: Các cổng ingress 22, 5432 mở `0.0.0.0/0` cũng rất rủi ro nhưng mã lỗi chính nhắm vào egress).\n*   **Rủi ro:** Nếu tài nguyên bị chiếm quyền, kẻ tấn công có thể exfiltrate (trích xuất) dữ liệu ra ngoài, tải mã độc hoặc dùng server làm bàn đạp tấn công DDoS các hệ thống khác.\n\n**2. Đoạn mã sửa đề xuất**\nSử dụng block `aws_vpc_security_group_egress_rule` riêng biệt và chỉ định cụ thể cổng/giao thức cần thiết (hoặc thu hẹp dải CIDR nếu có thể). Nếu vẫn cần giữ nguyên chức năng ra Internet cho mọi cổng, ta tách khối `egress` rõ ràng hơn:\n\n```hcl\nresource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  # Khắc phục CKV_AWS_382 bằng cách giới hạn cụ thể hoặc tách riêng\n  egress {\n    description = \"Allow all outbound traffic\"\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n```\n*(Lưu ý: Để pass tuyệt đối Checkov cho quy tắc này, tốt nhất nên giới hạn `cidr_blocks` egress thành IP nội bộ VPC hoặc chỉ định rõ port cần thiết thay vì dùng `-1` toàn cục. Nếu bắt buộc giữ nguyên 100% chức năng ra ngoài, hãy dùng cờ bỏ qua của Checkov: `#bridgecrew:skip=CKV_AWS_382:Needs unrestricted outbound access`).*\n\n**3. Cách kiểm chứng lại**\nChạy lại công cụ Checkov trên thư mục chứa terraform:\n```bash\ncheckov -d terraform/\n```\nĐảm bảo quy tắc `CKV_AWS_382` không còn xuất hiện trong báo cáo lỗi.",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry.",
         "cached": "true"
       }
     },
@@ -115,7 +114,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "1. **Nguyên nhân & Rủi ro:**\n   - **Nguyên nhân:** Security Group cho phép truy cập cổng SSH (22) từ mọi địa chỉ IP (`0.0.0.0/0`).\n   - **Rủi ro:** Kẻ tấn công có thể thực hiệnbrute-force mật khẩu hoặc khai thác lỗ hổng dịch vụ SSH, chiếm quyền điều khiển máy chủ.\n\n2. **Đoạn mã sửa đề xuất:**\n   *Khuyến nghị: Thay thế `0.0.0.0/0` bằng dải IP quản trị tin cậy (ví dụ: `YOUR_IP/32`).*\n\n   ```hcl\n   resource \"aws_security_group\" \"api_sg\" {\n     name        = \"student-api-sg\"\n     description = \"Insecure open security group for student API\"\n\n     ingress {\n       from_port   = 22\n       to_port     = 22\n       protocol    = \"tcp\"\n       cidr_blocks = [\"YOUR_IP/32\"] # Thay thế bằng IP quản trị thực tế\n     }\n\n     ingress {\n       from_port   = 5432\n       to_port     = 5432\n       protocol    = \"tcp\"\n       cidr_blocks = [\"0.0.0.0/0\"]\n     }\n\n     ingress {\n       from_port   = 80\n       to_port     = 80\n       protocol    = \"tcp\"\n       cidr_blocks = [\"0.0.0.0/0\"]\n     }\n\n     egress {\n       from_port   = 0\n       to_port     = 0\n       protocol    = \"-1\"\n       cidr_blocks = [\"0.0.0.0/0\"]\n     }\n   }\n   ```\n\n3. **Cách kiểm chứng lại:**\n   - Chạy lại Checkov để xác nhận lỗi `CKV_AWS_24` đã được khắc phục:\n     ```bash\n     checkov -f terraform/main.tf --check CKV_AWS_24\n     ```\n   - Chạy `terraform plan` để kiểm tra thay đổi cấu hình trước khi apply.",
+        "suggestion": "1. **Nguyên nhân & Rủi ro:**\n   - **Nguyên nhân:** Security Group cho phép truy cập cổng 22 (SSH) từ mọi địa chỉ IP (`0.0.0.0/0`).\n   - **Rủi ro:** Kẻ tấn công có thể thực hiện tấn côngbrute-force hoặc khai thác lỗ hổng dịch vụ SSH, chiếm quyền điều khiển máy chủ.\n\n2. **Đoạn mã sửa đề xuất:**\n   Giới hạn dải IP truy cập cổng 22 (ví dụ: chỉ cho phép từ mạng nội bộ `10.0.0.0/16` hoặc IP quản trị cụ thể).\n\n   ```hcl\n   resource \"aws_security_group\" \"api_sg\" {\n     name        = \"student-api-sg\"\n     description = \"Insecure open security group for student API\"\n\n     ingress {\n       from_port   = 22\n       to_port     = 22\n       protocol    = \"tcp\"\n       cidr_blocks = [\"10.0.0.0/16\"] # Thay bằng dải IP tin cậy của bạn\n     }\n\n     ingress {\n       from_port   = 5432\n       to_port     = 5432\n       protocol    = \"tcp\"\n       cidr_blocks = [\"0.0.0.0/0\"]\n     }\n\n     ingress {\n       from_port   = 80\n       to_port     = 80\n       protocol    = \"tcp\"\n       cidr_blocks = [\"0.0.0.0/0\"]\n     }\n\n     egress {\n       from_port   = 0\n       to_port     = 0\n       protocol    = \"-1\"\n       cidr_blocks = [\"0.0.0.0/0\"]\n     }\n   }\n   ```\n\n3. **Cách kiểm chứng lại:**\n   - Chạy lại công cụ Checkov để đảm bảo lỗi `CKV_AWS_24` đã được xử lý:\n     ```bash\n     checkov -d terraform/\n     ```\n   - Chạy `terraform plan` để kiểm tra lại thay đổi trước khi áp dụng.",
         "cached": "true"
       }
     },
@@ -136,7 +135,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "1. **Nguyên nhân & Rủi ro:** \nSecurity Group cho phép mọi địa chỉ IP (`0.0.0.0/0`) truy cập vào cổng 80 (HTTP), kèm theo SSH (22) và PostgreSQL (5432). Điều này làm tăng nguy cơ bị tấn công brute-force, khai thác lỗ hổng ứng dụng web và truy cập CSDL trái phép từ internet.\n\n2. **Đoạn mã sửa đề xuất:**\nThay thế `0.0.0.0/0` bằng dải IP nội bộ đáng tin cậy (ví dụ: `10.0.0.0/16`) hoặc sử dụng ALB Security Group cho cổng 80. Dưới đây là cách giới hạn dải IP:\n\n```hcl\nresource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Secure security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"10.0.0.0/16\"] # Thay bằng dải IP quản trị của bạn\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"10.0.0.0/16\"] # Thay bằng dải IP của App Server\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"10.0.0.0/16\"] # Khuyến nghị đổi thành aws_security_group của ALB\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n```\n\n3. **Cách kiểm chứng lại:**\n- Chạy lại Checkov: `checkov -d terraform/` để đảm bảo lỗi `CKV_AWS_260` đã được xử lý.\n- Chạy `terraform plan` để kiểm tra thay đổi cấu hình trước khi apply.",
+        "suggestion": "1. **Nguyên nhân & Rủi ro**: \nSecurity Group cho phép truy cập trực tiếp vào cổng 80 (HTTP), 22 (SSH) và 5432 (PostgreSQL) từ mọi địa chỉ IP (`0.0.0.0/0`). Điều này tạo nguy cơ lớn bị tấn công brute-force, khai thác lỗ hổng dịch vụ cơ sở dữ liệu và chiếm quyền điều khiển máy chủ.\n\n2. **Đoạn mã sửa đề xuất**:\nThu hẹp phạm vi `cidr_blocks` trên cổng 80 (và khuyên dùng cho các cổng nhạy cảm khác, ở đây giữ nguyên chức năng HTTP công khai bằng cách giới hạn hoặc tách bạch, nhưng theo đúng quy tắc Checkov cho cổng 80, ta cần đổi `0.0.0.0/0` thành IP đáng tin cậy hoặc thông qua ALB). Giả định bạn cần đưa qua Load Balancer hoặc IP văn phòng (`x.x.x.x/32`), mã sửa cho cổng 80:\n\n```hcl\nresource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Secure security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"192.0.2.0/32\"] # Thay bằng IP quản trị thực tế của bạn\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"10.0.0.0/16\"] # Chỉ cho phép nội bộ VPC truy cập DB\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"192.0.2.50/32\"] # Hoặc thay bằng SG của ALB (aws_security_group.alb_sg.id)\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n```\n\n3. **Cách kiểm chứng lại**:\n- Chạy lại công cụ quét: `checkov -d terraform/`\n- Kiểm tra kết quả: Quy tắc `CKV_AWS_260` không còn cảnh báo lỗi trên tệp `terraform/main.tf`.",
         "cached": "true"
       }
     },
@@ -157,7 +156,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "1. **Nguyên nhân & Rủi ro**: EC2 instance chưa bật giám sát chi tiết (`monitoring = true`), mặc định AWS chỉ thu thập metric 5 phút/lần, gây khó khăn cho việc phát hiện sự cố và giám sát hiệu năng thời gian thực (1 phút/lần).\n\n2. **Đoạn mã sửa đề xuất**:\nThêm dòng `monitoring = true` vào tài nguyên `aws_instance`:\n```hcl\nresource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n  monitoring                  = true # Thêm dòng này\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n```\n\n3. **Cách kiểm chứng lại**: Chạy lại Checkov để xác nhận mã lỗi `CKV_AWS_126` đã được khắc phục:\n   ```bash\n   checkov -f terraform/main.tf --check CKV_AWS_126\n   ```",
+        "suggestion": "1. **Nguyên nhân & Rủi ro**: \n   - **Nguyên nhân**: Thiếu cấu hình `monitoring = true`, dẫn đến việc EC2 chỉ dùng giám sát cơ bản (khoảng 5 phút/lần) thay vì chi tiết (1 phút/lần).\n   - **Rủi ro**: Giảm khả năng hiển thị metric thời gian thực, làm chậm trễ việc phát hiện sự cố hiệu năng hoặc bảo mật.\n\n2. **Đoạn mã sửa đề xuất**:\n   Thêm dòng `monitoring = true` vào resource `aws_instance`:\n   ```hcl\n   resource \"aws_instance\" \"api_server\" {\n     ami                         = \"ami-0c55b159cbfafe1f0\"\n     instance_type               = \"t3.micro\"\n     monitoring                  = true # <--- Thêm cấu hình này\n     associate_public_ip_address = true\n     vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n     root_block_device {\n       volume_size = 20\n       encrypted   = false\n     }\n\n     metadata_options {\n       http_endpoint = \"enabled\"\n       http_tokens   = \"optional\"\n     }\n\n     tags = {\n       Name = \"student-api-server\"\n     }\n   }\n   ```\n\n3. **Cách kiểm chứng lại**:\n   - Chạy lại Checkov để xác nhận lỗi `CKV_AWS_126` đã được khắc phục:\n     ```bash\n     checkov -f terraform/main.tf --check CKV_AWS_126\n     ```\n   - Hoặc chạy `terraform plan` để đảm bảo không có lỗi cú pháp và thuộc tính `monitoring` được bật thành công.",
         "cached": "true"
       }
     },
@@ -178,7 +177,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "1. **Nguyên nhân & Rủi ro**: EC2 instance chưa được bật tính năng tối ưu hóa EBS (`ebs_optimized`), dẫn đến hiệu suất I/O giữa EC2 và EBS không đạt mức tối ưu và không tách biệt lưu lượng mạng.\n2. **Đoạn mã sửa đề xuất**:\n```hcl\nresource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n  ebs_optimized               = true\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n```\n3. **Cách kiểm chứng lại**: Chạy lại Checkov trên thư mục chứa tệp cấu hình:\n   `checkov -f terraform/main.tf --check CKV_AWS_135`",
+        "suggestion": "1. **Nguyên nhân & Rủi ro**: EC2 instance chưa được bật tính năng tối ưu hóa EBS (`ebs_optimized = true`). Việc này khiến hiệu suất I/O giữa EC2 và EBS không đạt mức tối ưu, có thể gây nghẽn cổ chai khi tải cao.\n\n2. **Đoạn mã sửa đề xuất**:\n```hcl\nresource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  ebs_optimized               = true\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n```\n\n3. **Cách kiểm chứng lại**: Chạy lại Checkov để xác nhận lỗi `CKV_AWS_135` đã được giải quyết:\n   ```bash\n   checkov -f terraform/main.tf --check CKV_AWS_135\n   ```",
         "cached": "true"
       }
     },
@@ -199,7 +198,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "1. **Nguyên nhân & Rủi ro:** \n- Nguyên nhân: Thuộc tính `associate_public_ip_address = true` gán trực tiếp Public IP cho EC2.\n- Rủi ro: EC2 lộ diện trực tiếp trên Internet, tăng bề mặt tấn công (rủi ro quét cổng, tấn công từ chối dịch vụ hoặc xâm nhập nếu có lỗ hổng dịch vụ).\n\n2. **Đoạn mã sửa đề xuất:**\nChuyển `associate_public_ip_address` thành `false` và đặt instance trong Private Subnet (thông qua `subnet_id` nếu cần).\n\n```hcl\nresource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = false\n  # subnet_id                 = aws_subnet.private.id # Khuyến nghị đặt trong Private Subnet\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = true # Tiện tay bật mã hóa root volume theo chuẩn bảo mật\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"required\" # Bật IMDSv2 bắt buộc\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n```\n\n3. **Cách kiểm chứng lại:**\n- Chạy lại Checkov: `checkov -f terraform/main.tf` để đảm bảo lỗi `CKV_AWS_88` đã được khắc phục.\n- Chạy `terraform plan` để kiểm tra thay đổi không làm gián đoạn các tài nguyên phụ thuộc.",
+        "suggestion": "1. **Nguyên nhân & Rủi ro**: \n- **Nguyên nhân**: Thuộc tính `associate_public_ip_address = true` cấp trực tiếp IP công khai cho EC2, vi phạm quy tắc bảo mật của Checkov (CKV_AWS_88).\n- **Rủi ro**: EC2 lộ diện trực tiếp trên Internet, tăng bề mặt tấn công (attack surface) dẫn đến nguy cơ bị quét cổng, tấn công brute-force hoặc khai thác lỗ hổng dịch vụ.\n\n2. **Đoạn mã sửa đề xuất**:\nChuyển `associate_public_ip_address` thành `false` (đặt EC2 trong Private Subnet và truy cập qua NAT Gateway/Bastion Host nếu cần).\n\n```hcl\nresource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = false\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = true # Khuyến nghị bật mã hóa\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"required\" # Khuyến nghị bắt buộc IMDSv2\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n```\n\n3. **Cách kiểm chứng lại**:\nChạy lại công cụ Checkov tại thư mục chứa mã nguồn:\n```bash\ncheckov -f terraform/main.tf --check CKV_AWS_88\n```",
         "cached": "true"
       }
     },
@@ -220,7 +219,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "1. **Nguyên nhân & Rủi ro**: \n- **Nguyên nhân**: `metadata_options` đang cấu hình `http_tokens = \"optional\"`, cho phép sử dụng IMDSv1 vốn dễ bị tấn công SSRF (Server-Side Request Forgery) để đánh cắp IAM credentials.\n- **Rủi ro**: Kẻ tấn công có thể truy cập endpoint IMDSv1 mà không cần xác thực token, dẫn đến rò rỉ thông tin nhạy cảm của AWS instance.\n\n2. **Đoạn mã sửa đề xuất**:\nChuyển `http_tokens` thành `\"required\"` để bắt buộc sử dụng IMDSv2:\n```hcl\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"required\"\n  }\n```\n\n3. **Cách kiểm chứng lại**:\nChạy lại Checkov để xác nhận lỗi `CKV_AWS_79` đã được khắc phục:\n```bash\ncheckov -f terraform/main.tf --check CKV_AWS_79\n```",
+        "suggestion": "1. **Nguyên nhân & Rủi ro**: \n- **Nguyên nhân**: `metadata_options` đang cấu hình `http_tokens = \"optional\"`, cho phép sử dụng IMDSv1 (Instance Metadata Service v1).\n- **Rủi ro**: IMDSv1 dễ bị tổn thương trước các cuộc tấn công Server-Side Request Forgery (SSRF), cho phép kẻ tấn công đánh cắp IAM credentials của EC2.\n\n2. **Đoạn mã sửa đề xuất**:\nChuyển `http_tokens` thành `\"required\"` để bắt buộc sử dụng IMDSv2:\n```hcl\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"required\"\n  }\n```\n\n3. **Cách kiểm chứng lại**:\n- Chạy lại Checkov: `checkov -f terraform/main.tf` để đảm bảo lỗi `CKV_AWS_79` đã được giải quyết.\n- Chạy `terraform plan` để xác nhận không có thay đổi phá hủy (destructive changes) nào đối với EC2 instance.",
         "cached": "true"
       }
     },
@@ -1118,25 +1117,6 @@
       }
     },
     {
-      "finding_id": "LAB_VULN_01_generic-api-key_L6",
-      "repo_id": "LAB_VULN_01",
-      "tool": "Gitleaks",
-      "framework": "secrets",
-      "category": "Bí mật ghi cứng trong mã",
-      "rule_id": "generic-api-key",
-      "rule_name": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
-      "file_path": "app/config/apiConfig.js",
-      "line_start": 6,
-      "line_end": 6,
-      "sanitized_code": "jwtSecret: \"student_capstone_jwt_secret_2026\"",
-      "eligible_for_llm": true,
-      "remediation": {
-        "status": "LLM_BUDGET_REACHED",
-        "provider": "gemini",
-        "suggestion": ""
-      }
-    },
-    {
       "finding_id": "LAB_VULN_01_gcp-api-key_L7",
       "repo_id": "LAB_VULN_01",
       "tool": "Gitleaks",
@@ -1148,6 +1128,25 @@
       "line_start": 7,
       "line_end": 7,
       "sanitized_code": "AIzaSyDummyLeakedKeyForThesisDemo123456\"",
+      "eligible_for_llm": true,
+      "remediation": {
+        "status": "LLM_BUDGET_REACHED",
+        "provider": "gemini",
+        "suggestion": ""
+      }
+    },
+    {
+      "finding_id": "LAB_VULN_01_generic-api-key_L6",
+      "repo_id": "LAB_VULN_01",
+      "tool": "Gitleaks",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "generic-api-key",
+      "rule_name": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+      "file_path": "app/config/apiConfig.js",
+      "line_start": 6,
+      "line_end": 6,
+      "sanitized_code": "jwtSecret: \"student_capstone_jwt_secret_2026\"",
       "eligible_for_llm": true,
       "remediation": {
         "status": "LLM_BUDGET_REACHED",

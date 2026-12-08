@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-08T12:38:43.633480+00:00",
+  "timestamp": "2026-12-08T12:56:44.293899+00:00",
   "repo_count": 1,
   "total_findings": 64,
   "verified_findings": 0,
@@ -31,7 +31,7 @@
     {
       "repo_id": "LAB_VULN_01",
       "mode": "scan",
-      "timestamp": "2026-12-08T12:37:32.045536+00:00",
+      "timestamp": "2026-12-08T12:54:45.236326+00:00",
       "total_before": 64,
       "total_after": null,
       "total_applied_and_rescanned": 0,

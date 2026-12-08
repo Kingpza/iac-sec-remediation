@@ -2,43 +2,15 @@
   "summary_metrics": {
     "repo_id": "LAB_LLM_AUTO",
     "mode": "verify",
-    "timestamp": "2026-12-08T12:38:42.962763+00:00",
+    "timestamp": "2026-12-08T12:56:43.617995+00:00",
     "total_before": 64,
-    "total_after": 12,
-    "total_applied_and_rescanned": 64,
-    "not_applied_count": 0,
-    "passed_rescan_count": 57,
-    "remaining_count": 7,
-    "new_after_count": 5,
+    "total_after": 19,
+    "total_applied_and_rescanned": 46,
+    "not_applied_count": 18,
+    "passed_rescan_count": 46,
+    "remaining_count": 0,
+    "new_after_count": 1,
     "new_after_findings": [
-      {
-        "rule_id": "CKV_AWS_300",
-        "rule_name": "Ensure S3 lifecycle configuration sets period for aborting failed uploads",
-        "file_path": "terraform/main.tf",
-        "line_start": 69,
-        "category": "Cấu hình bảo mật IaC khác"
-      },
-      {
-        "rule_id": "CKV2_AWS_62",
-        "rule_name": "Ensure S3 buckets should have event notifications enabled",
-        "file_path": "terraform/main.tf",
-        "line_start": 57,
-        "category": "Cấu hình bảo mật IaC khác"
-      },
-      {
-        "rule_id": "CKV2_AWS_61",
-        "rule_name": "Ensure that an S3 bucket has a lifecycle configuration",
-        "file_path": "terraform/main.tf",
-        "line_start": 57,
-        "category": "Cấu hình bảo mật IaC khác"
-      },
-      {
-        "rule_id": "CKV_AWS_145",
-        "rule_name": "Ensure that S3 buckets are encrypted with KMS by default",
-        "file_path": "terraform/main.tf",
-        "line_start": 57,
-        "category": "Cấu hình bảo mật IaC khác"
-      },
       {
         "rule_id": "CKV_K8S_35",
         "rule_name": "Prefer using secrets as files over secrets as environment variables",
@@ -47,21 +19,21 @@
         "category": "Cấu hình bảo mật IaC khác"
       }
     ],
-    "rescan_pass_rate_percent": 89.06,
+    "rescan_pass_rate_percent": 100.0,
     "by_category": {
       "Mở cổng / Quyền truy cập quá rộng": {
         "before": 19,
-        "applied": 19,
-        "passed": 19,
+        "applied": 14,
+        "passed": 14,
         "remaining": 0,
         "pass_rate_percent": 100.0
       },
       "Kho lưu trữ công khai": {
         "before": 2,
-        "applied": 2,
-        "passed": 1,
-        "remaining": 1,
-        "pass_rate_percent": 50.0
+        "applied": 0,
+        "passed": 0,
+        "remaining": 0,
+        "pass_rate_percent": null
       },
       "Bí mật ghi cứng trong mã": {
         "before": 12,
@@ -72,13 +44,13 @@
       },
       "Cấu hình bảo mật IaC khác": {
         "before": 31,
-        "applied": 31,
-        "passed": 25,
-        "remaining": 6,
-        "pass_rate_percent": 80.65
+        "applied": 20,
+        "passed": 20,
+        "remaining": 0,
+        "pass_rate_percent": 100.0
       }
     },
-    "patched_files_count": 7,
+    "patched_files_count": 6,
     "syntax_rejected_files_count": 0,
     "project_name": "student-demo-vulnerable",
     "tool_metadata": {
@@ -114,14 +86,14 @@
       "line_end": 53,
       "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_382_L22",
@@ -136,14 +108,14 @@
       "line_end": 53,
       "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_24_L22",
@@ -158,14 +130,14 @@
       "line_end": 53,
       "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_260_L22",
@@ -180,14 +152,14 @@
       "line_end": 53,
       "sanitized_code": "resource \"aws_security_group\" \"api_sg\" {\n  name        = \"student-api-sg\"\n  description = \"Insecure open security group for student API\"\n\n  ingress {\n    from_port   = 22\n    to_port     = 22\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 5432\n    to_port     = 5432\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  ingress {\n    from_port   = 80\n    to_port     = 80\n    protocol    = \"tcp\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n\n  egress {\n    from_port   = 0\n    to_port     = 0\n    protocol    = \"-1\"\n    cidr_blocks = [\"0.0.0.0/0\"]\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_126_L56",
@@ -202,14 +174,14 @@
       "line_end": 75,
       "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_135_L56",
@@ -224,14 +196,14 @@
       "line_end": 75,
       "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_88_L56",
@@ -246,14 +218,14 @@
       "line_end": 75,
       "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_79_L56",
@@ -268,14 +240,14 @@
       "line_end": 75,
       "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_8_L56",
@@ -290,14 +262,14 @@
       "line_end": 75,
       "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV2_AWS_41_L56",
@@ -312,14 +284,14 @@
       "line_end": 75,
       "sanitized_code": "resource \"aws_instance\" \"api_server\" {\n  ami                         = \"ami-0c55b159cbfafe1f0\"\n  instance_type               = \"t3.micro\"\n  associate_public_ip_address = true\n  vpc_security_group_ids      = [aws_security_group.api_sg.id]\n\n  root_block_device {\n    volume_size = 20\n    encrypted   = false\n  }\n\n  metadata_options {\n    http_endpoint = \"enabled\"\n    http_tokens   = \"optional\"\n  }\n\n  tags = {\n    Name = \"student-api-server\"\n  }\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV2_AWS_62_L16",
@@ -334,14 +306,14 @@
       "line_end": 19,
       "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "FAILED_STILL_PRESENT"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV2_AWS_6_L16",
@@ -356,14 +328,14 @@
       "line_end": 19,
       "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "FAILED_STILL_PRESENT"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV2_AWS_61_L16",
@@ -378,14 +350,14 @@
       "line_end": 19,
       "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "FAILED_STILL_PRESENT"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_18_L16",
@@ -400,14 +372,14 @@
       "line_end": 19,
       "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "FAILED_STILL_PRESENT"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_144_L16",
@@ -422,14 +394,14 @@
       "line_end": 19,
       "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "FAILED_STILL_PRESENT"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_21_L16",
@@ -444,14 +416,14 @@
       "line_end": 19,
       "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "FAILED_STILL_PRESENT"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_145_L16",
@@ -466,14 +438,14 @@
       "line_end": 19,
       "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "FAILED_STILL_PRESENT"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_AWS_20_L16",
@@ -488,14 +460,14 @@
       "line_end": 19,
       "sanitized_code": "resource \"aws_s3_bucket\" \"student_uploads\" {\n  bucket = \"student-capstone-api-uploads\"\n  acl    = \"public-read\"\n}\n",
       "eligible_for_llm": true,
-      "patch_applied": true,
+      "patch_applied": false,
       "remediation": {
-        "status": "LLM_API_SUCCESS",
+        "status": "LLM_API_ERROR (HTTP 403)",
         "provider": "gemini",
-        "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật yếu kém cho S3 bucket (thêm logging, versioning, encryption KMS, public access block, lifecycle, replication, event notifications), bảo mật Security Group (xóa ingress cho port 22/80 công khai, hạn chế egress toàn mạng, thêm mô tả cho rule), và củng cố cấu hình EC2 (bật chi tiết monitoring, EBS optimized, tắt public IP, bắt buộc IMDSv2, mã hóa EBS, gắn IAM role)."
+        "model": "",
+        "suggestion": "[gemini-2.0-flash] GEMINI_API_KEY chưa hợp lệ hoặc thiếu quyền (HTTP 403): Agent Platform API has not been used in project 954356554154 before or it is disabled. Enable it by visiting https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=954356554154 then retry. If you enabled this API recently, wait a few minutes for the action to propagate to our systems and retry."
       },
-      "rescan_status": "PASSED_RESCAN"
+      "rescan_status": "NOT_APPLIED"
     },
     {
       "finding_id": "LAB_LLM_AUTO_CKV_K8S_20_L1",
@@ -515,7 +487,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -537,7 +509,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -559,7 +531,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -581,7 +553,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -603,7 +575,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -625,7 +597,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -647,7 +619,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -669,7 +641,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -691,7 +663,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -713,7 +685,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -735,7 +707,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -757,7 +729,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -779,7 +751,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -801,7 +773,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -823,7 +795,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -845,7 +817,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -867,7 +839,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -889,7 +861,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -911,7 +883,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -933,7 +905,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -955,7 +927,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -977,7 +949,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -999,7 +971,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1021,7 +993,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật sai lệch trong tệp Kubernetes Deployment, bao gồm việc chuyển sang namespace riêng thay vì default, tắt chia sẻ host namespace (network, PID, IPC), tắt automount service account token, thêm NetworkPolicy, cấu hình đầy đủ securityContext (chạy không phải root, drop NET_RAW/capabilities, readOnlyRootFilesystem, allowPrivilegeEscalation=false, seccompProfile), cấu hình tài nguyên (CPU/Memory requests và limits), liveness/readiness probes, cập nhật image sử dụng digest cụ thể, và chuyển đổi các secret sang dạng biến môi trường bảo mật."
+        "suggestion": "Đã khắc phục toàn bộ các cấu hình bảo mật chưa an toàn trong Kubernetes deployment bằng cách chuyển sang namespace bảo mật (production), vô hiệu hóa hostNetwork/hostPID/hostIPC, tắt tự động mount service account token, cấu hình securityContext khắt khe (chạy không phải root, chặn privilege escalation, bật readOnlyRootFilesystem, giới hạn capabilities drop NET_RAW, cấu hình seccompProfile), thêm resource requests/limits cho CPU và bộ nhớ, thêm liveness/readiness probes, sử dụng image với digest cụ thể thay vì tag latest, đồng thời bổ sung NetworkPolicy để cô lập mạng."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1043,7 +1015,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã vá các cấu hình bảo mật trong Dockerfile: thay thế tag 'latest' bằng phiên bản cụ thể (18-alpine), xóa cổng 22 khỏi danh sách EXPOSE, thêm người dùng non-root để chạy ứng dụng, và bổ sung hướng dẫn HEALTHCHECK."
+        "suggestion": "Đã khắc phục các cấu hình bảo mật trong Dockerfile: thay thế tag 'latest' bằng phiên bản cụ thể (18-alpine), thêm hướng dẫn HEALTHCHECK, gỡ bỏ việc cấu hình cổng 22, chuyển user cuối cùng sang non-root user (node) thay vì root."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1065,7 +1037,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã vá các cấu hình bảo mật trong Dockerfile: thay thế tag 'latest' bằng phiên bản cụ thể (18-alpine), xóa cổng 22 khỏi danh sách EXPOSE, thêm người dùng non-root để chạy ứng dụng, và bổ sung hướng dẫn HEALTHCHECK."
+        "suggestion": "Đã khắc phục các cấu hình bảo mật trong Dockerfile: thay thế tag 'latest' bằng phiên bản cụ thể (18-alpine), thêm hướng dẫn HEALTHCHECK, gỡ bỏ việc cấu hình cổng 22, chuyển user cuối cùng sang non-root user (node) thay vì root."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1087,7 +1059,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã vá các cấu hình bảo mật trong Dockerfile: thay thế tag 'latest' bằng phiên bản cụ thể (18-alpine), xóa cổng 22 khỏi danh sách EXPOSE, thêm người dùng non-root để chạy ứng dụng, và bổ sung hướng dẫn HEALTHCHECK."
+        "suggestion": "Đã khắc phục các cấu hình bảo mật trong Dockerfile: thay thế tag 'latest' bằng phiên bản cụ thể (18-alpine), thêm hướng dẫn HEALTHCHECK, gỡ bỏ việc cấu hình cổng 22, chuyển user cuối cùng sang non-root user (node) thay vì root."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1109,7 +1081,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã vá các cấu hình bảo mật trong Dockerfile: thay thế tag 'latest' bằng phiên bản cụ thể (18-alpine), xóa cổng 22 khỏi danh sách EXPOSE, thêm người dùng non-root để chạy ứng dụng, và bổ sung hướng dẫn HEALTHCHECK."
+        "suggestion": "Đã khắc phục các cấu hình bảo mật trong Dockerfile: thay thế tag 'latest' bằng phiên bản cụ thể (18-alpine), thêm hướng dẫn HEALTHCHECK, gỡ bỏ việc cấu hình cổng 22, chuyển user cuối cùng sang non-root user (node) thay vì root."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1131,7 +1103,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã vá các lỗ hổng bảo mật: thay thế các khóa AWS cố định bằng tham chiếu biến môi trường ẩn, và giới hạn địa chỉ lắng nghe của ứng dụng từ 0.0.0.0 (mở toàn bộ) về localhost (127.0.0.1) để đảm bảo an toàn."
+        "suggestion": "Đã vá các cấu hình bảo mật trong file .env: Thay đổi địa chỉ lắng nghe HOST từ 0.0.0.0 thành 127.0.0.1 để tránh ràng buộc với tất cả các interface mạng, đồng thời thay thế các giá trị cứng của AWS Access Key bằng biến môi trường trống hoặc tham chiếu bảo mật."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1153,7 +1125,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã vá các lỗ hổng bảo mật: thay thế các khóa AWS cố định bằng tham chiếu biến môi trường ẩn, và giới hạn địa chỉ lắng nghe của ứng dụng từ 0.0.0.0 (mở toàn bộ) về localhost (127.0.0.1) để đảm bảo an toàn."
+        "suggestion": "Đã vá các cấu hình bảo mật trong file .env: Thay đổi địa chỉ lắng nghe HOST từ 0.0.0.0 thành 127.0.0.1 để tránh ràng buộc với tất cả các interface mạng, đồng thời thay thế các giá trị cứng của AWS Access Key bằng biến môi trường trống hoặc tham chiếu bảo mật."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1175,7 +1147,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các lỗi bảo mật: thay thế cấu hình lắng nghe 0.0.0.0 thành biến môi trường, loại bỏ các chuỗi bí mật, JWT secret, API key, token và mật khẩu cơ sở dữ liệu cứng bằng biến môi trường (process.env), đồng thời bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true)."
+        "suggestion": "Đã khắc phục các lỗi bảo mật cấu hình: thay thế các secret cứng (JWT, Gemini API, Payment Gateway, GitHub token, DB connection URL) bằng biến môi trường (process.env); thay đổi host lắng nghe từ '0.0.0.0' sang biến môi trường hoặc '127.0.0.1' (hoặc giữ cấu hình qua biến môi trường để tránh bind all); bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true) và cho phép cấu hình debug linh hoạt qua biến môi trường."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1197,7 +1169,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các lỗi bảo mật: thay thế cấu hình lắng nghe 0.0.0.0 thành biến môi trường, loại bỏ các chuỗi bí mật, JWT secret, API key, token và mật khẩu cơ sở dữ liệu cứng bằng biến môi trường (process.env), đồng thời bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true)."
+        "suggestion": "Đã khắc phục các lỗi bảo mật cấu hình: thay thế các secret cứng (JWT, Gemini API, Payment Gateway, GitHub token, DB connection URL) bằng biến môi trường (process.env); thay đổi host lắng nghe từ '0.0.0.0' sang biến môi trường hoặc '127.0.0.1' (hoặc giữ cấu hình qua biến môi trường để tránh bind all); bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true) và cho phép cấu hình debug linh hoạt qua biến môi trường."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1219,7 +1191,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các lỗi bảo mật: thay thế cấu hình lắng nghe 0.0.0.0 thành biến môi trường, loại bỏ các chuỗi bí mật, JWT secret, API key, token và mật khẩu cơ sở dữ liệu cứng bằng biến môi trường (process.env), đồng thời bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true)."
+        "suggestion": "Đã khắc phục các lỗi bảo mật cấu hình: thay thế các secret cứng (JWT, Gemini API, Payment Gateway, GitHub token, DB connection URL) bằng biến môi trường (process.env); thay đổi host lắng nghe từ '0.0.0.0' sang biến môi trường hoặc '127.0.0.1' (hoặc giữ cấu hình qua biến môi trường để tránh bind all); bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true) và cho phép cấu hình debug linh hoạt qua biến môi trường."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1241,7 +1213,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các lỗi bảo mật: thay thế cấu hình lắng nghe 0.0.0.0 thành biến môi trường, loại bỏ các chuỗi bí mật, JWT secret, API key, token và mật khẩu cơ sở dữ liệu cứng bằng biến môi trường (process.env), đồng thời bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true)."
+        "suggestion": "Đã khắc phục các lỗi bảo mật cấu hình: thay thế các secret cứng (JWT, Gemini API, Payment Gateway, GitHub token, DB connection URL) bằng biến môi trường (process.env); thay đổi host lắng nghe từ '0.0.0.0' sang biến môi trường hoặc '127.0.0.1' (hoặc giữ cấu hình qua biến môi trường để tránh bind all); bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true) và cho phép cấu hình debug linh hoạt qua biến môi trường."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1263,7 +1235,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các lỗi bảo mật: thay thế cấu hình lắng nghe 0.0.0.0 thành biến môi trường, loại bỏ các chuỗi bí mật, JWT secret, API key, token và mật khẩu cơ sở dữ liệu cứng bằng biến môi trường (process.env), đồng thời bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true)."
+        "suggestion": "Đã khắc phục các lỗi bảo mật cấu hình: thay thế các secret cứng (JWT, Gemini API, Payment Gateway, GitHub token, DB connection URL) bằng biến môi trường (process.env); thay đổi host lắng nghe từ '0.0.0.0' sang biến môi trường hoặc '127.0.0.1' (hoặc giữ cấu hình qua biến môi trường để tránh bind all); bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true) và cho phép cấu hình debug linh hoạt qua biến môi trường."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1285,7 +1257,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục lỗi CKV_SECRET_6 bằng cách loại bỏ các chuỗi bí mật mã hóa cứng (hardcoded secrets) và thay thế bằng tham chiếu biến môi trường trong Docker Compose để đảm bảo an toàn bảo mật."
+        "suggestion": "Đã khắc phục lỗi bảo mật CKV_SECRET_6 bằng cách thay thế các chuỗi bí mật mã hóa cứng thành tham biến biến môi trường (environment variables) chuẩn trong Docker Compose."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1305,21 +1277,6 @@
       "rescan_status": "PASSED_RESCAN"
     },
     {
-      "finding_id": "LAB_LLM_AUTO_generic-api-key_L6",
-      "repo_id": "LAB_LLM_AUTO",
-      "tool": "Gitleaks",
-      "framework": "secrets",
-      "category": "Bí mật ghi cứng trong mã",
-      "rule_id": "generic-api-key",
-      "rule_name": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
-      "file_path": "labs/student-demo-vulnerable/app/config/apiConfig.js",
-      "line_start": 6,
-      "line_end": 6,
-      "sanitized_code": "jwtSecret: \"student_capstone_jwt_secret_2026\"",
-      "eligible_for_llm": true,
-      "rescan_status": "PASSED_RESCAN"
-    },
-    {
       "finding_id": "LAB_LLM_AUTO_gcp-api-key_L7",
       "repo_id": "LAB_LLM_AUTO",
       "tool": "Gitleaks",
@@ -1331,6 +1288,21 @@
       "line_start": 7,
       "line_end": 7,
       "sanitized_code": "AIzaSyDummyLeakedKeyForThesisDemo123456\"",
+      "eligible_for_llm": true,
+      "rescan_status": "PASSED_RESCAN"
+    },
+    {
+      "finding_id": "LAB_LLM_AUTO_generic-api-key_L6",
+      "repo_id": "LAB_LLM_AUTO",
+      "tool": "Gitleaks",
+      "framework": "secrets",
+      "category": "Bí mật ghi cứng trong mã",
+      "rule_id": "generic-api-key",
+      "rule_name": "Detected a Generic API Key, potentially exposing access to various services and sensitive operations.",
+      "file_path": "labs/student-demo-vulnerable/app/config/apiConfig.js",
+      "line_start": 6,
+      "line_end": 6,
+      "sanitized_code": "jwtSecret: \"student_capstone_jwt_secret_2026\"",
       "eligible_for_llm": true,
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1352,7 +1324,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã vá các lỗ hổng bảo mật: thay thế các khóa AWS cố định bằng tham chiếu biến môi trường ẩn, và giới hạn địa chỉ lắng nghe của ứng dụng từ 0.0.0.0 (mở toàn bộ) về localhost (127.0.0.1) để đảm bảo an toàn."
+        "suggestion": "Đã vá các cấu hình bảo mật trong file .env: Thay đổi địa chỉ lắng nghe HOST từ 0.0.0.0 thành 127.0.0.1 để tránh ràng buộc với tất cả các interface mạng, đồng thời thay thế các giá trị cứng của AWS Access Key bằng biến môi trường trống hoặc tham chiếu bảo mật."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1374,7 +1346,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các cấu hình bảo mật chưa an toàn: bật lại xác thực chứng chỉ TLS/SSL cho kết nối ngoại vi (rejectUnauthorized: true), giới hạn CORS từ wildcard '*' sang domain cụ thể hoặc cấu hình an toàn hơn, và giới hạn địa chỉ lắng nghe của ứng dụng từ '0.0.0.0' (mọi giao diện mạng) thành '127.0.0.1' hoặc sử dụng biến cấu hình an toàn."
+        "suggestion": "Đã khắc phục các cấu hình bảo mật chưa an toàn: bật lại xác thực chứng chỉ TLS (rejectUnauthorized: true), hạn chế CORS bằng cách chỉ định nguồn gốc cụ thể thay vì dùng dấu sao (*), và giới hạn địa chỉ lắng nghe của ứng dụng từ '0.0.0.0' thành '127.0.0.1' (hoặc có thể cấu hình qua biến môi trường) nhằm tránh phơi bày dịch vụ ra mạng ngoài."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1396,7 +1368,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các cấu hình bảo mật chưa an toàn: bật lại xác thực chứng chỉ TLS/SSL cho kết nối ngoại vi (rejectUnauthorized: true), giới hạn CORS từ wildcard '*' sang domain cụ thể hoặc cấu hình an toàn hơn, và giới hạn địa chỉ lắng nghe của ứng dụng từ '0.0.0.0' (mọi giao diện mạng) thành '127.0.0.1' hoặc sử dụng biến cấu hình an toàn."
+        "suggestion": "Đã khắc phục các cấu hình bảo mật chưa an toàn: bật lại xác thực chứng chỉ TLS (rejectUnauthorized: true), hạn chế CORS bằng cách chỉ định nguồn gốc cụ thể thay vì dùng dấu sao (*), và giới hạn địa chỉ lắng nghe của ứng dụng từ '0.0.0.0' thành '127.0.0.1' (hoặc có thể cấu hình qua biến môi trường) nhằm tránh phơi bày dịch vụ ra mạng ngoài."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1418,7 +1390,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các cấu hình bảo mật chưa an toàn: bật lại xác thực chứng chỉ TLS/SSL cho kết nối ngoại vi (rejectUnauthorized: true), giới hạn CORS từ wildcard '*' sang domain cụ thể hoặc cấu hình an toàn hơn, và giới hạn địa chỉ lắng nghe của ứng dụng từ '0.0.0.0' (mọi giao diện mạng) thành '127.0.0.1' hoặc sử dụng biến cấu hình an toàn."
+        "suggestion": "Đã khắc phục các cấu hình bảo mật chưa an toàn: bật lại xác thực chứng chỉ TLS (rejectUnauthorized: true), hạn chế CORS bằng cách chỉ định nguồn gốc cụ thể thay vì dùng dấu sao (*), và giới hạn địa chỉ lắng nghe của ứng dụng từ '0.0.0.0' thành '127.0.0.1' (hoặc có thể cấu hình qua biến môi trường) nhằm tránh phơi bày dịch vụ ra mạng ngoài."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1440,7 +1412,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các lỗi bảo mật: thay thế cấu hình lắng nghe 0.0.0.0 thành biến môi trường, loại bỏ các chuỗi bí mật, JWT secret, API key, token và mật khẩu cơ sở dữ liệu cứng bằng biến môi trường (process.env), đồng thời bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true)."
+        "suggestion": "Đã khắc phục các lỗi bảo mật cấu hình: thay thế các secret cứng (JWT, Gemini API, Payment Gateway, GitHub token, DB connection URL) bằng biến môi trường (process.env); thay đổi host lắng nghe từ '0.0.0.0' sang biến môi trường hoặc '127.0.0.1' (hoặc giữ cấu hình qua biến môi trường để tránh bind all); bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true) và cho phép cấu hình debug linh hoạt qua biến môi trường."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1462,7 +1434,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các lỗi bảo mật: thay thế cấu hình lắng nghe 0.0.0.0 thành biến môi trường, loại bỏ các chuỗi bí mật, JWT secret, API key, token và mật khẩu cơ sở dữ liệu cứng bằng biến môi trường (process.env), đồng thời bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true)."
+        "suggestion": "Đã khắc phục các lỗi bảo mật cấu hình: thay thế các secret cứng (JWT, Gemini API, Payment Gateway, GitHub token, DB connection URL) bằng biến môi trường (process.env); thay đổi host lắng nghe từ '0.0.0.0' sang biến môi trường hoặc '127.0.0.1' (hoặc giữ cấu hình qua biến môi trường để tránh bind all); bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true) và cho phép cấu hình debug linh hoạt qua biến môi trường."
       },
       "rescan_status": "PASSED_RESCAN"
     },
@@ -1484,7 +1456,7 @@
         "status": "LLM_API_SUCCESS",
         "provider": "gemini",
         "model": "gemini-3.5-flash-lite",
-        "suggestion": "Đã khắc phục các lỗi bảo mật: thay thế cấu hình lắng nghe 0.0.0.0 thành biến môi trường, loại bỏ các chuỗi bí mật, JWT secret, API key, token và mật khẩu cơ sở dữ liệu cứng bằng biến môi trường (process.env), đồng thời bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true)."
+        "suggestion": "Đã khắc phục các lỗi bảo mật cấu hình: thay thế các secret cứng (JWT, Gemini API, Payment Gateway, GitHub token, DB connection URL) bằng biến môi trường (process.env); thay đổi host lắng nghe từ '0.0.0.0' sang biến môi trường hoặc '127.0.0.1' (hoặc giữ cấu hình qua biến môi trường để tránh bind all); bật lại kiểm tra chứng chỉ TLS/SSL (rejectUnauthorized: true) và cho phép cấu hình debug linh hoạt qua biến môi trường."
       },
       "rescan_status": "PASSED_RESCAN"
     }

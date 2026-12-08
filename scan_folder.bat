@@ -1,6 +1,7 @@
 @echo off
 chcp 65001 >nul
-setlocal
+set PYTHONUTF8=1
+set PYTHONIOENCODING=utf-8
 
 if "%~1"=="" (
     echo [LOI] Vui long keo tha THU MUC do an vao file scan_folder.bat nay,

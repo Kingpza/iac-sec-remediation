@@ -1,21 +1,11 @@
-# Python & virtual environments
 __pycache__/
 *.py[cod]
 *$py.class
+.pytest_cache/
 .venv/
 venv/
-.pytest_cache/
-
-# Local secrets & credentials (keep intentional fake .env in vulnerable lab)
-.env
-.env.*
-!labs/student-demo-vulnerable/.env
-*.pem
-*.key
-*.p12
-
-# Student dataset & anonymized staging (never push student repos publicly)
-dataset/
-
-# Generated scan reports & temporary outputs
-reports/
+/.env
+/.env.*
+!.env.example
+.DS_Store
+Thumbs.db

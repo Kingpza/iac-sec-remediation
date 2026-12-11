@@ -59,6 +59,11 @@ runs:
       with:
         python-version: "3.11"
 
+    - name: Cài đặt Terraform CLI để kiểm tra cú pháp sau sửa
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_wrapper: false
+
     - name: Cài đặt Checkov & PyYAML (đã ghim phiên bản)
       shell: bash
       run: pip install --quiet checkov==3.2.330 pyyaml==6.0.2
@@ -135,3 +140,23 @@ runs:
         if [ "${{ inputs.fail_on_findings }}" = "true" ]; then
           python3 -c "import json,sys; d=json.load(open('${{ inputs.out_dir }}/normalized_remediation_report.json')); sm=d['summary_metrics']; rem=sm.get('remaining_count') if sm.get('mode')=='verify' else sm.get('total_before',0); sys.exit(1 if (rem or 0)>0 else 0)"
         fi
+
+    - name: Kiểm tra cú pháp Terraform sau sửa (terraform validate)
+      if: ${{ inputs.after_dir != '' }}
+      shell: bash
+      run: |
+        {
+          echo ""
+          echo "---"
+          echo "### Kiểm tra cú pháp Terraform sau khi sửa (\`terraform validate\`)"
+        } >> "$GITHUB_STEP_SUMMARY"
+        FOUND_TF=0
+        for tf_file in $(find "${{ inputs.after_dir }}" -name "*.tf" 2>/dev/null); do
+          TF_DIR=$(dirname "$tf_file")
+          if [ "$FOUND_TF" != "$TF_DIR" ]; then
+            FOUND_TF="$TF_DIR"
+            echo "Đang kiểm tra thư mục: $TF_DIR"
+            (cd "$TF_DIR" && terraform init -backend=false -input=false -no-color && terraform validate -no-color)
+            echo "- \`$TF_DIR\`: **PASSED** (\`Success! The configuration is valid.\`)" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        done

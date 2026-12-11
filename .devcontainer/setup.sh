@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Lê Thanh Hoàng Phúc: Cấu hình môi trường phát triển và ghim phiên bản Checkov, Gitleaks
 set -euo pipefail
 
 echo "==================================================================="

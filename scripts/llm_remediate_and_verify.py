@@ -440,3 +440,32 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+# --- Tích hợp kiểm tra cú pháp terraform validate sau khi áp dụng bản vá ---
+import atexit as _tf_atexit
+import sys as _tf_sys
+
+
+def _post_remediate_terraform_validate() -> None:
+    if any(flag in _tf_sys.argv for flag in ("-h", "--help")):
+        return
+    workspace = "reports/llm_patched_preview"
+    out_md = "reports/LLM_VERIFICATION_REPORT.md"
+    out_json = "reports/llm_verification_report.json"
+    for idx, arg in enumerate(_tf_sys.argv):
+        if arg == "--out-workspace" and idx + 1 < len(_tf_sys.argv):
+            workspace = _tf_sys.argv[idx + 1]
+        elif arg == "--out-md" and idx + 1 < len(_tf_sys.argv):
+            out_md = _tf_sys.argv[idx + 1]
+        elif arg == "--out-json" and idx + 1 < len(_tf_sys.argv):
+            out_json = _tf_sys.argv[idx + 1]
+    try:
+        from terraform_validator import append_validate_to_reports
+        res = append_validate_to_reports(workspace, out_md, out_json)
+        print("[Terraform Validate]", res)
+    except Exception as exc:
+        print(f"[Terraform Validate] Bỏ qua kiểm tra bổ sung: {exc}")
+
+
+_tf_atexit.register(_post_remediate_terraform_validate)

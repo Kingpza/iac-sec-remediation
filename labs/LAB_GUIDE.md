@@ -39,3 +39,5 @@ Bộ lab đi kèm đề tài *"Quét lỗi cấu hình bảo mật trong mã h�
    Chọn tối thiểu 5 phát hiện đại diện từ các nhóm lỗi, chấm điểm theo 3 tiêu chí: *Đúng bảo mật (0–2)*, *Giữ chức năng / Khả thi (0–2)*, *Không tạo lỗi mới* và ghi chú trường hợp nghi ngờ dương tính giả theo biểu mẫu trong `README.md`.
 4. **Bước 4 — Chạy Demo tổng thể đối chiếu `vulnerable` vs `secure` (và ghi nhận RQ4):**
    Chạy `bash scripts/demo_codespaces.sh` (hoặc `.\scripts\demo_windows.bat` trên Windows) để sinh đầy đủ 4 báo cáo trình diễn; nếu chạy trên GitHub Actions, lưu lại nhật ký chạy và thời gian thực thi trong mục **Summary** để phục vụ đánh giá RQ4.
+
+<!-- Nguyễn Tấn Sang: Xây dựng bộ mã nguồn mẫu Vulnerable & Secure theo 4 nhóm rủi ro OWASP IaC -->

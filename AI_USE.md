@@ -11,3 +11,5 @@
 - **Mục đích:** Hỗ trợ rà soát bố cục `README.md` theo 7 mục chuẩn và xây dựng khung kiểm thử đơn vị `pytest` cho `scripts/pipeline.py`.
 - **Người kiểm tra lại:** Nguyễn Tấn Sang và Lê Thanh Hoàng Phúc.
 - **Cách kiểm tra:** Đối chiếu trực tiếp với mã nguồn thực tế, chạy `pytest -q` cục bộ và xác nhận trạng thái xanh trên GitHub Actions.
+
+<!-- Nguyễn Tấn Sang: Khai báo minh bạch phạm vi sử dụng AI và kiểm thử xác minh -->

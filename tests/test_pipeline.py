@@ -1,3 +1,4 @@
+"""Nguyễn Tấn Sang: Kiểm thử tự động chuẩn hóa, phân loại rủi ro và xuất báo cáo."""
 import importlib.util
 import json
 import subprocess

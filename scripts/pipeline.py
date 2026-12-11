@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Lê Thanh Hoàng Phúc: Xây dựng lõi điều phối pipeline.py, cơ chế ẩn danh và Gemini API
 """
 IaC Security Scanning, Sanitization, Remediation & Verification Pipeline.
 

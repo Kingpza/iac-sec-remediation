@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Nguyễn Tấn Sang: Phát triển bộ quét mở rộng ExtendedAppScanner (Regex) và xác minh sau vá
 """Kiểm tra cú pháp hạ tầng bằng `terraform validate` sau khi áp dụng bản vá."""
 
 from __future__ import annotations

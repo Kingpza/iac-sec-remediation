@@ -1,4 +1,5 @@
 @echo off
+REM Lê Thanh Hoàng Phúc: Tích hợp đồng bộ Checkov, Gitleaks và lõi pipeline.py (Windows)
 chcp 65001 >nul
 set PYTHONUTF8=1
 set PYTHONIOENCODING=utf-8

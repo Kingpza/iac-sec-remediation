@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Lê Thanh Hoàng Phúc: Tích hợp đồng bộ Checkov, Gitleaks và lõi pipeline.py (Linux)
 set -euo pipefail
 
 if [ $# -lt 1 ]; then

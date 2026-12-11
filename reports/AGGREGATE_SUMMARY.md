@@ -45,3 +45,5 @@
 | Checkov | `CKV_AWS_144` | Cấu hình bảo mật IaC khác | 1 |
 
 <!-- Nguyễn Tấn Sang: Quy tắc chuẩn hóa, khử trùng lặp cảnh báo và xuất báo cáo JSON, Markdown -->
+
+<!-- Nguyễn Tấn Sang, Lê Thanh Hoàng Phúc: Thống kê và đối chiếu kết quả trước - sau khi khắc phục -->

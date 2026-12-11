@@ -108,3 +108,5 @@ def test_pipeline_scan_and_normalize_4_risk_groups(tmp_path: Path):
     assert report["summary_metrics"]["total_before"] >= 3
     md_text = out_md.read_text(encoding="utf-8")
     assert "TEST_STU_01" in md_text
+
+# Nguyễn Tấn Sang, Lê Thanh Hoàng Phúc: Chạy kiểm thử toàn trình trên các dự án mẫu

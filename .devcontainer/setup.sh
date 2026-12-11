@@ -6,7 +6,7 @@ echo " [Codespaces Setup] Dang cai dat Checkov, PyYAML va Gitleaks..."
 echo "==================================================================="
 
 python3 -m pip install --upgrade pip --quiet
-python3 -m pip install --quiet checkov pyyaml
+python3 -m pip install --quiet checkov==3.2.330 pyyaml==6.0.2
 
 if ! command -v gitleaks >/dev/null 2>&1; then
   ARCH="$(uname -m)"

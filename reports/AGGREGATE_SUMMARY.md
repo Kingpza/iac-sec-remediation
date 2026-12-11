@@ -43,3 +43,5 @@
 | Checkov | `CKV2_AWS_61` | Cấu hình bảo mật IaC khác | 1 |
 | Checkov | `CKV_AWS_18` | Cấu hình bảo mật IaC khác | 1 |
 | Checkov | `CKV_AWS_144` | Cấu hình bảo mật IaC khác | 1 |
+
+<!-- Nguyễn Tấn Sang: Quy tắc chuẩn hóa, khử trùng lặp cảnh báo và xuất báo cáo JSON, Markdown -->

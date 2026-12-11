@@ -19,3 +19,4 @@ dataset/
 
 # Generated scan reports & temporary outputs
 reports/
+!.env.example

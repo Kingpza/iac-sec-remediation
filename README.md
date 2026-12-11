@@ -3,7 +3,7 @@
 Hệ thống tự động hóa quy trình kiểm tra bảo mật mã hạ tầng (**Infrastructure as Code – IaC**) và phát hiện bí mật ghi cứng trong kho mã đồ án sinh viên theo chuỗi khép kín:
 
 ```text
-Thu nhận có đồng ý ─► Ẩn danh & Làm sạch bí mật ─► Quét tĩnh (Checkov + tGitleaks)
+Thu nhận có đồng ý ─► Ẩn danh & Làm sạch bí mật ─► Quét tĩnh (Checkov + Gitleaks)
         │                                                       │
         ▼                                                       ▼
 Tổng hợp thống kê ◄─ Quét lại kiểm chứng (Verify) ◄─ Sinh gợi ý sửa (Gemini API)
@@ -36,7 +36,17 @@ Tổng hợp thống kê ◄─ Quét lại kiểm chứng (Verify) ◄─ Sinh 
 
 ---
 
-## Cấu trúc thư mục dự án
+## Yêu cầu
+
+- **Python:** Phiên bản `3.11` hoặc `3.12`.
+- **Công cụ & Thư viện:** `git`, `checkov`, `pyyaml`, `pytest`, và `gitleaks` (`v8.21.2`).
+- **Tài khoản / Môi trường *(tùy chọn)*:**
+  - Khóa **Google AI Studio (`GEMINI_API_KEY`)** miễn phí để bật tính năng sinh gợi ý khắc phục bằng AI (nếu không có khóa, hệ thống vẫn chạy quét tĩnh bình thường).
+  - **Docker Desktop** nếu muốn mở dự án bằng **VS Code Dev Containers** (trên **GitHub Codespaces**, môi trường đã được cài sẵn tự động qua `.devcontainer/setup.sh`).
+
+---
+
+## Cấu trúc thư mục
 
 ```text
 iac-sec-remediation/
@@ -59,10 +69,14 @@ iac-sec-remediation/
 │   ├── demo_windows.bat                # Chạy trọn gói demo 4 bước trên Windows
 │   ├── aggregate_reports.sh            # Tổng hợp thống kê đa đồ án (Linux/Codespaces)
 │   └── aggregate_reports.bat           # Tổng hợp thống kê đa đồ án (Windows)
+├── tests/
+│   └── test_pipeline.py                # Bộ kiểm thử đơn vị tự động (pytest) cho pipeline.py
 ├── scan_folder.sh                      # Quét nhanh một thư mục đồ án (Linux/Codespaces)
 ├── scan_folder.bat                     # Quét nhanh một thư mục đồ án (Windows)
+├── .env.example                        # Tệp mẫu khai báo biến môi trường (không chứa khóa thật)
 ├── .gitleaks.toml
 ├── .gitignore
+├── AI_USE.md                           # Khai báo mục đích và phạm vi sử dụng công cụ AI
 └── README.md
 ```
 
@@ -94,7 +108,13 @@ code --install-extension ms-python.python redhat.vscode-yaml hashicorp.terraform
 
 ---
 
-## Chuẩn Bị `GEMINI_API_KEY` Để Chạy Thử Demo (Miễn Phí)
+## Biến môi trường
+
+Sao chép `.env.example` thành `.env` ở thư mục gốc và điền giá trị khóa API của bạn:
+
+```bash
+cp .env.example .env
+```
 
 Để bật tính năng **sinh gợi ý khắc phục và tự vá kiểm chứng bằng AI (Gemini API)**, tạo 1 API key miễn phí từ Google AI Studio (khoảng 1 phút):
 
@@ -105,13 +125,15 @@ code --install-extension ms-python.python redhat.vscode-yaml hashicorp.terraform
    - **VS Code / Windows PowerShell:** chạy `$env:GEMINI_API_KEY="KEY_CUA_BAN"` trong terminal trước khi chạy script.
    - **GitHub Actions:** vào repo trên GitHub → **Settings → Secrets and variables → Actions → New repository secret**, đặt Name là `GEMINI_API_KEY` và dán key vào mục Secret.
 
-> **Lưu ý bảo mật:** Không commit hoặc ghi cứng `GEMINI_API_KEY` vào mã nguồn hay tệp `.env` đẩy lên Git. Nếu chưa có key, hệ thống vẫn chạy toàn bộ quy trình quét tĩnh Checkov + Gitleaks bình thường (tự chuyển sang chế độ không dùng AI).
+> **Lưu ý bảo mật & dữ liệu kiểm thử:**
+> - Không commit hoặc ghi cứng `GEMINI_API_KEY` vào mã nguồn hay tệp `.env` ở thư mục gốc đẩy lên Git. Nếu chưa có key, hệ thống vẫn chạy toàn bộ quy trình quét tĩnh Checkov + Gitleaks bình thường (tự chuyển sang chế độ không dùng AI).
+> - Toàn bộ các tệp `.env` nằm trong thư mục `labs/` đều là **dữ liệu giả** được tạo cố ý để phục vụ kiểm thử phát hiện bí mật ghi cứng, không phải thông tin xác thực thật.
 
 ---
 
-## Lệnh Tải Mã Nguồn & Cài Đặt Công Cụ (Chỉ Chạy 1 Lần Đầu Trên Máy Mới)
+## Cài đặt và chạy
 
-> **Lưu ý:** Nếu chạy trên **GitHub Codespaces** hoặc **VS Code Dev Containers (Docker)**, hệ thống đã tự động cài sẵn 100% công cụ qua `.devcontainer/setup.sh` — bạn có thể bỏ qua phần cài đặt này và chuyển thẳng sang **Cách 1**. Các script Python lõi chỉ dùng thư viện chuẩn tích hợp sẵn của Python (không cần `requirements.txt`), chỉ cần cài `checkov`, `pyyaml` và `gitleaks`.
+> **Lưu ý:** Nếu chạy trên **GitHub Codespaces** hoặc **VS Code Dev Containers (Docker)**, hệ thống đã tự động cài sẵn 100% công cụ qua `.devcontainer/setup.sh` — bạn có thể bỏ qua phần cài đặt này và chuyển thẳng sang **Cách 1**. Các script Python lõi chỉ dùng thư viện chuẩn tích hợp sẵn của Python (không cần `requirements.txt`), chỉ cần cài `checkov`, `pyyaml`, `pytest` và `gitleaks`.
 
 ### Trên VS Code Windows (PowerShell)
 
@@ -124,10 +146,10 @@ winget install Git.Git
 git clone https://github.com/Kingpza/iac-sec-remediation.git
 cd iac-sec-remediation
 
-# 3. Tạo môi trường ảo .venv và cài đặt Checkov, PyYAML, Gitleaks:
+# 3. Tạo môi trường ảo .venv và cài đặt Checkov, PyYAML, pytest, Gitleaks:
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install checkov pyyaml
+pip install checkov pyyaml pytest
 winget install Gitleaks.Gitleaks
 ```
 
@@ -143,8 +165,8 @@ sudo apt update && sudo apt install -y python3 python3-venv python3-pip git curl
 git clone https://github.com/Kingpza/iac-sec-remediation.git && cd iac-sec-remediation
 python3 -m venv .venv && source .venv/bin/activate
 
-# 3. Cài Checkov, PyYAML, Gitleaks và cấp quyền chạy script:
-pip install checkov pyyaml
+# 3. Cài Checkov, PyYAML, pytest, Gitleaks và cấp quyền chạy script:
+pip install checkov pyyaml pytest
 curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.21.2/gitleaks_8.21.2_linux_x64.tar.gz | sudo tar -xz -C /usr/local/bin gitleaks
 chmod +x scan_folder.sh scripts/*.sh
 ```
@@ -155,11 +177,21 @@ chmod +x scan_folder.sh scripts/*.sh
 # 1. Cài Python, Git, Gitleaks qua Homebrew:
 brew install python git gitleaks
 
-# 2. Tải mã nguồn về máy & cài Checkov, PyYAML:
+# 2. Tải mã nguồn về máy & cài Checkov, PyYAML, pytest:
 git clone https://github.com/Kingpza/iac-sec-remediation.git && cd iac-sec-remediation
 python3 -m venv .venv && source .venv/bin/activate
-pip install checkov pyyaml
+pip install checkov pyyaml pytest
 chmod +x scan_folder.sh scripts/*.sh
+```
+
+---
+
+## Chạy test
+
+Chạy bộ kiểm thử tự động (`pytest`) để kiểm tra các hàm xử lý trong `scripts/pipeline.py`:
+
+```bash
+pytest -q
 ```
 
 ---
@@ -201,7 +233,7 @@ bash scripts/aggregate_reports.sh
 
 ### 2.1. Chạy trên VS Code Terminal (Windows PowerShell)
 
-1. Mở thư mục dự án trong VS Code (**File → Open Folder...** → chọn `iac-sec-remediation`) và mở Terminal tích hợp bằng phím tắt ``Ctrl + ` `` (đảm bảo đã cài công cụ ở mục **Lệnh Tải Mã Nguồn & Cài Đặt Công Cụ** phía trên).
+1. Mở thư mục dự án trong VS Code (**File → Open Folder...** → chọn `iac-sec-remediation`) và mở Terminal tích hợp bằng phím tắt ``Ctrl + ` `` (đảm bảo đã cài công cụ ở mục **Cài đặt và chạy** phía trên).
 2. **Chạy trọn bộ Demo 4 bước trên bộ mẫu:**
    ```powershell
    Remove-Item -Recurse -Force reports -ErrorAction SilentlyContinue
@@ -387,8 +419,16 @@ $$
 
 ---
 
-## Thông tin đề tài
+## Thành viên và phần việc
 
 - **Đề tài:** Quét lỗi cấu hình bảo mật trong mã hạ tầng của đồ án sinh viên và sinh gợi ý khắc phục (Nghiên cứu khoa học sinh viên 2026–2027 — Viện Công nghệ số, Trường Đại học Thủ Dầu Một).
-- **Nhóm thực hiện:** Nhóm 15 (Nguyễn Tấn Sang, Lê Thanh Hoàng Phúc).
+- **Nhóm thực hiện:** Nhóm 15 – Lớp `D23CNTT04`
+  - **Nguyễn Tấn Sang** – MSSV: `2324802010114`
+  - **Lê Thanh Hoàng Phúc** – MSSV: `2324802010321`
 - **Giảng viên hướng dẫn:** ThS. Nguyễn Đình Thọ.
+
+| Thành viên | Nội dung công việc |
+| :--- | :--- |
+| **Nguyễn Tấn Sang** | • Nghiên cứu chuẩn OWASP IaC, phân loại 4 nhóm rủi ro trọng tâm và xây dựng bộ mã nguồn mẫu (`labs/` Vulnerable & Secure, `demo/`).<br>• Phát triển bộ quét mở rộng `ExtendedAppScanner` (Regex) cho các cấu hình bảo mật tầng ứng dụng.<br>• Xây dựng quy tắc chuẩn hóa, khử trùng lặp cảnh báo, phân loại mức độ nghiêm trọng và xuất báo cáo (JSON, Markdown).<br>• Xây dựng bước kiểm tra cú pháp và quét lại xác minh mã nguồn sau khi áp dụng bản vá. |
+| **Lê Thanh Hoàng Phúc** | • Xây dựng lõi điều phối `pipeline.py` và tích hợp công cụ quét tĩnh Checkov (cấu hình IaC), Gitleaks (bí mật ghi cứng).<br>• Phát triển cơ chế ẩn danh, loại bỏ thông tin nhạy cảm trước khi gửi dữ liệu tới AI.<br>• Tích hợp Gemini API phân tích lỗi và tự động sinh bản vá trên bản sao mã nguồn.<br>• Xây dựng và cấu hình GitHub Actions, Composite Action để tự động hóa quy trình quét và sửa lỗi. |
+| **Nguyễn Tấn Sang, Lê Thanh Hoàng Phúc** | • Thiết kế kiến trúc tổng thể và thống nhất luồng dữ liệu giữa các module quét, xử lý và AI.<br>• Tích hợp đồng bộ các công cụ quét, pipeline xử lý và quy trình tự động hóa trên GitHub.<br>• Chạy kiểm thử toàn trình trên các dự án mẫu, thống kê và đối chiếu kết quả trước – sau khi khắc phục. |

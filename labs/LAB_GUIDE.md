@@ -41,3 +41,5 @@ Bộ lab đi kèm đề tài *"Quét lỗi cấu hình bảo mật trong mã h�
    Chạy `bash scripts/demo_codespaces.sh` (hoặc `.\scripts\demo_windows.bat` trên Windows) để sinh đầy đủ 4 báo cáo trình diễn; nếu chạy trên GitHub Actions, lưu lại nhật ký chạy và thời gian thực thi trong mục **Summary** để phục vụ đánh giá RQ4.
 
 <!-- Nguyễn Tấn Sang: Xây dựng bộ mã nguồn mẫu Vulnerable & Secure theo 4 nhóm rủi ro OWASP IaC -->
+
+<!-- Nguyễn Tấn Sang: Bộ quét mở rộng ExtendedAppScanner (Regex) cho cấu hình bảo mật tầng ứng dụng -->
